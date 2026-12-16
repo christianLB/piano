@@ -1,0 +1,77 @@
+const { test, expect } = require('@playwright/test');
+async function ready(page) {
+  await page.goto('/');
+  await expect(page.locator('[data-note-id]')).toHaveCount(22, { timeout: 60000 });
+}
+test('a partial chord turns green, wrong note is projected, completion advances and restart clears', async ({ page }) => {
+  await ready(page);
+  await page.getByRole('button', { name: 'Mano derecha' }).click();
+  await page.getByRole('button', { name: 'Practicar a mi ritmo', exact: true }).click();
+  await page.keyboard.press('s');
+  await expect(page.getByRole('img', { name: 'Nota tocada Re4' })).toBeVisible();
+  const re = await page.getByRole('img', { name: 'Nota tocada Re4' }).boundingBox();
+  await page.keyboard.press('w');
+  await expect(page.getByRole('img', { name: 'Nota tocada Do♯4' })).toBeVisible();
+  const sharp = await page.getByRole('img', { name: 'Nota tocada Do♯4' }).boundingBox();
+  expect(sharp.y).toBeGreaterThan(re.y);
+  await page.keyboard.press('k');
+  const octave = await page.getByRole('img', { name: 'Nota tocada Do5' }).boundingBox();
+  expect(octave.y).toBeLessThan(sharp.y - 25);
+  await expect(page.locator('[data-correct]')).toHaveCount(0);
+  await page.keyboard.press('a');
+  await expect(page.locator('[data-correct]')).toHaveCount(1);
+  await page.keyboard.press('f');
+  await expect(page.getByRole('img', { name: 'Nota tocada Fa4' })).toBeVisible();
+  await page.screenshot({ path: '../../outputs/practica-a-mi-ritmo.png' });
+  await expect(page.getByLabel('Estado de práctica')).toContainText('0 /');
+  await page.keyboard.press('d');
+  await page.keyboard.press('g');
+  await expect(page.locator('[data-correct]')).toHaveCount(3);
+  await expect(page.getByLabel('Estado de práctica')).toContainText('1 /');
+  await expect(page.getByRole('img', { name: /Nota tocada/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reiniciar práctica' }).click();
+  await expect(page.locator('[data-correct]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Omitir posición' }).click();
+  await expect(page.getByLabel('Estado de práctica')).toContainText('1 omitidas');
+  await page.getByRole('button', { name: 'Terminar práctica' }).click();
+  await expect(page.getByLabel('Estado de práctica')).toHaveCount(0);
+});
+
+test('region ends, repetition ties advance by attacks, and skipping remains available', async ({ page }) => {
+  await ready(page);
+  await page.getByLabel('Abrir MusicXML', { exact: true }).setInputFiles('tests/fixtures/repeat-tempo.musicxml');
+  await expect(page.locator('[data-note-id]')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Practicar a mi ritmo', exact: true }).click();
+  await page.keyboard.press('a');
+  await page.keyboard.press('s');
+  await expect(page.getByLabel('Estado de práctica')).toContainText('2 / 3');
+  await page.keyboard.press('s');
+  await expect(page.getByLabel('Estado de práctica')).toContainText('Pasaje terminado');
+  await page.getByRole('button', { name: 'Terminar práctica' }).click();
+  await page.getByRole('button', { name: 'Cuaderno', exact: true }).click();
+  await page.getByText('Crear región por compases', { exact: true }).click();
+  await page.getByLabel('Compás inicial').fill('2');
+  await page.getByLabel('Compás final').fill('3');
+  await page.getByRole('button', { name: 'Guardar región', exact: true }).click();
+  await page.getByRole('button', { name: 'Practicar Compases 2–3', exact: true }).click();
+  await page.getByRole('button', { name: 'Practicar a mi ritmo', exact: true }).click();
+  await page.keyboard.press('s');
+  await expect(page.getByLabel('Estado de práctica')).toContainText('Pasaje terminado');
+});
+test('both hands complete using screen keys and a real Clementi passage is playable', async ({ page }) => {
+  await ready(page);
+  await page.getByRole('button', { name: 'Practicar a mi ritmo', exact: true }).click();
+  const keyboard = page.getByRole('region', { name: 'Piano virtual' });
+  for (const name of ['Do4','Mi4','Sol4']) await keyboard.getByRole('button', { name, exact: true }).click();
+  await expect(page.getByLabel('Estado de práctica')).toContainText('0 /');
+  await keyboard.getByRole('button', { name: 'Bajar octava' }).click();
+  await keyboard.getByRole('button', { name: 'Do3', exact: true }).click();
+  await expect(page.getByLabel('Estado de práctica')).toContainText('1 /');
+  await page.getByLabel('Abrir MusicXML', { exact: true }).setInputFiles('tests/fixtures/real/MuzioClementi_SonatinaOpus36No1_Part1.xml');
+  await expect(page.getByTestId('score-info')).toContainText('38 compases');
+  await page.getByRole('button', { name: 'Mano derecha' }).click();
+  await page.getByRole('button', { name: 'Practicar a mi ritmo', exact: true }).click();
+  await page.keyboard.press('k');
+  await expect(page.getByLabel('Estado de práctica')).toContainText('1 /');
+  await expect(page.locator('[data-correct]')).toHaveCount(1);
+});

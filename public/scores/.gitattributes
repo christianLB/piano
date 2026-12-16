@@ -1,0 +1,2 @@
+# The notebook key is the SHA-256 of the entire MusicXML document.
+*.musicxml text eol=lf

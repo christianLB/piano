@@ -1,0 +1,150 @@
+.piano-studio {
+  --ink: #193b33;
+  --muted: #526c63;
+  --line: #d7dfd7;
+  --accent: #21694f;
+  --linen: #fffdf7;
+  background: #eeefea;
+  font: 14px/1.45 'Segoe UI', sans-serif;
+}
+.piano-studio .appbar { background: var(--linen); gap: 18px; height: 70px; }
+.studio-brand { font-size: 30px; letter-spacing: -1.5px; color: #15583f; }
+.work-title { text-align: center; }
+.work-title h1 { font: 22px Georgia, serif; }
+.work-title p { font-size: 13px; }
+.piano-studio .passage-toggle[aria-pressed=true]:not(.hand-segments button),
+.piano-studio .wide-action:not(:disabled):hover { background: var(--accent); color: white; }
+.piano-studio .upload-score { font-size: 13px; }
+.reading-tools { display: flex; flex-wrap: wrap; align-items: center; background: #fafbf7; }
+.reading-tools .score-controls, .reading-tools .practice {
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding: 5px 16px;
+  background: transparent;
+  gap: 12px;
+}
+.reading-tools .practice { order: -1; }
+.reading-tools .score-controls { order: 0; justify-content: space-between; }
+.reading-tools .practice.has-selection { flex-basis: 100%; }
+.reading-tools .measure-navigation .section-label { display: none; }
+.reading-tools .practice-toolbar label, .reading-tools output, .reading-tools .practice-help,
+.reading-tools .selection-hint, .reading-tools .view-controls, .reading-tools .measure-navigation { font-size: 13px; color: var(--muted); }
+.reading-tools .selection-actions { flex-wrap: wrap; }
+.reading-tools .selection-actions button { padding: 5px 8px; font-size: 12px; }
+.reading-tools .practice-help { position: relative; }
+.reading-tools .practice-help p { top: 28px; right: 0; }
+.score-viewport { padding: 14px 18px 30px; }
+.score-paper { max-width: 1540px; padding: 4px 8px 12px; box-shadow: 0 2px 6px #1935230f; }
+.paper-heading { display: none; }
+.passage-drawer { width: 280px; flex-shrink: 0; overflow: auto; scrollbar-width: thin; background: var(--linen); border-left: 1px solid var(--line); }
+.passage-panel { padding: 19px 21px; }
+.passage-panel .section-label, .measure-map .section-label, .passage-panel h3 {
+  color: #4a685a; font-size: 11px; font-weight: 650; letter-spacing: 1.4px; text-transform: uppercase;
+}
+.passage-panel h2 { font: 27px/1.25 Georgia, serif; margin: 4px 0 14px; }
+.passage-panel h3 { margin: 18px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.passage-panel p, .hint, .finger-warning { font-size: 13px; line-height: 1.55; margin: 10px 0; color: var(--muted); }
+.passage-panel .check-line { display: flex; gap: 9px; align-items: center; font-size: 14px; padding: 6px 0; }
+.passage-panel .check-line:has(:disabled) { color: #697b71; }
+.passage-panel input { height: 17px; width: 17px; flex-shrink: 0; accent-color: var(--accent); }
+.range-buttons { display: flex; gap: 8px; }
+.passage-hands { display: flex; padding: 3px; border-radius: 9px; background: #e9eee7; margin: 10px 0; gap: 2px; }
+.piano-studio .passage-hands button { background: transparent; padding: 7px 4px; font-size: 13px; flex: 1; border: 0; }
+.piano-studio .passage-hands button[aria-pressed=true]:not(.hand-segments button) { background: var(--accent); color: white; }
+#score-display.selecting-passage { touch-action: none; cursor: crosshair; }
+.piano-studio .score-catalog .card-bottom button { font-size: 13px; }
+.piano-studio .notebook-drawer button, .piano-studio .notebook-drawer label { font-size: 13px; }
+.piano-studio .transport-dock .hand-segments button, .piano-studio .transport-dock .practice-start { font-size: 13px; }
+.piano-studio .transport-dock .pace-status [role=status] span { font-size: 13px; }
+@media (max-width: 800px) {
+  .piano-studio .transport-dock .pace-status [role=status] span { font-size: 11px; }
+  .piano-studio .transport-dock .hand-segments button, .piano-studio .transport-dock .practice-start { font-size: 12px; }
+}
+.piano-studio .range-buttons button { flex: 1; padding: 8px 2px; }
+.piano-studio .wide-action { width: 100%; margin-top: 10px; background: transparent; border-color: #bacfc3; font-weight: 550; }
+.piano-studio .saved-passage, .piano-studio .review-bar { text-align: left; width: 100%; border: 0; padding: 9px 5px; background: transparent; overflow-wrap: anywhere; }
+.piano-studio .review-bar { background: #fff0cf; color: #744512; padding: 9px; }
+.saved-passage small { display: block; color: var(--muted); }
+.passage-shade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+.passage-shade div { position: absolute; background: #dff3ea; }
+.passage-shade div:first-child { border-left: 3px solid #208264; }
+.passage-shade div:last-child { border-right: 3px solid #208264; }
+.measure-map { display: flex; align-items: center; gap: 18px; padding: 4px 22px; background: var(--linen); border-top: 1px solid var(--line); }
+.map-track { flex: 1; min-width: 0; display: flex; gap: 3px; position: relative; padding: 7px 0; overflow-x: auto; scrollbar-width: thin; user-select: none; touch-action: none; }
+.piano-studio .map-track button { flex: 1; min-width: 26px; padding: 5px 0; border: 0; background: #e9eee7; color: #405f54; border-radius: 4px; font-size: 12px; position: relative; }
+.piano-studio .map-track button:hover { background: #c9ded0; }
+.piano-studio .map-track button.chosen { background: #20694f; color: white; }
+.map-track button[aria-current] { box-shadow: inset 0 -3px #68bc99; }
+.map-track .trouble:before, .map-track .bookmarked:after { content: ''; position: absolute; border-radius: 3px; }
+.map-track .trouble:before { top: -5px; background: #cc7616; height: 3px; left: 0; right: 0; }
+.map-track .bookmarked:after { background: #5da8c5; width: 6px; height: 6px; bottom: -5px; left: 50%; }
+.piano-studio .measure-map > button { border: 0; background: transparent; padding: 5px 0; }
+.piano-studio .transport-dock { background: #112f2b; padding: 12px 20px 8px; }
+.piano-studio .transport-main { justify-content: space-between; gap: 8px; }
+.piano-studio .transport-status { margin-top: 6px; font-size: 11px; color: #b4cec4; }
+.piano-studio .transport-dock .play-button { background: #dcf6be; color: #16392f; font-size: 15px; border-radius: 10px; }
+.piano-studio .transport-dock .section-label { font-size: 10px; }
+.piano-studio .transport-position { margin-left: 0; }
+.piano-studio .transport-position > span { font-size: 11px; }
+.piano-studio .transport-dock .practice-start { border-color: #8eb6a1; }
+.piano-studio .transport-dock .echo-state { color: #d6fcc5; }
+.piano-studio .region-strip { font-size: 13px; padding: 4px 18px; }
+.piano-studio .region-strip button { font-size: 13px; }
+.piano-studio .edition-credit, .piano-studio .score-catalog a { font-size: 12px; line-height: 1.4; color: #536e60; }
+.piano-studio .edition-credit { margin-top: 12px; }
+.piano-studio .score-catalog p, .piano-studio .card-top, .piano-studio .card-bottom span { color: #526d60; font-size: 13px; }
+.piano-studio .score-catalog .facsimile-card p, .piano-studio .facsimile-card .card-top { color: #d7e8dc; }
+.piano-studio .score-catalog .facsimile-card { grid-column: auto; order: 0; padding: 16px; }
+.piano-studio .facsimile-card h3 { font-size: 24px; }
+.score-mark { position: absolute; z-index: 6; pointer-events: none; color: #127052; transform: translate(-50%,-50%); }
+.score-mark.rose { color: #c63150; }
+.score-mark.amber { color: #bd670a; }
+.score-mark.circle { width: var(--mark-width); height: var(--mark-width); border: 2px solid currentColor; border-radius: 100%; }
+.score-mark.arrow { transform: translate(-105%, -98%); font-size: 26px; font-weight: bold; }
+.score-mark.reminder { transform: translate(-50%, calc(-100% - 18px)); font-size: 13px; background: #fffdf3; padding: 2px 6px; border: 1px solid; border-radius: 5px; max-width: 135px; overflow-wrap: anywhere; }
+.pin-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; }
+.pin-row label, .annotation-form, .annotation-form label { display: grid; gap: 6px; }
+.annotation-form { gap: 16px; }
+.piano-studio .digit-path { display: grid; text-align: left; width: 100%; margin: 10px 0; gap: 6px; }
+.digit-path span { font-size: 17px; color: var(--accent); }
+@media (max-width: 1250px) {
+  .selection-hint, .practice-help { display: none; }
+  .reading-tools .score-controls, .reading-tools .practice { padding-inline: 9px; gap: 5px; }
+}
+@media (max-width: 1050px) {
+  .passage-drawer { position: absolute; top: 0; bottom: 0; right: 0; z-index: 32; box-shadow: -8px 0 24px #21372a1a; }
+  .piano-studio .appbar { gap: 8px; padding: 0 12px; height: 60px; }
+  .work-title h1 { font-size: 17px; }
+  .reading-tools .practice-toolbar { flex-wrap: wrap; }
+  .reading-tools .view-controls .check-line { display: none; }
+  .piano-studio .transport-dock { padding: 8px 12px; }
+  .measure-map { padding: 3px 12px; gap: 10px; }
+  .measure-map .section-label { display: none; }
+}
+@media (max-width: 800px) {
+  .studio-brand, .reading-tools .no-selection output { display: none; }
+  .score-viewport { padding: 6px; }
+  .score-paper { padding: 0 2px 12px; }
+  .piano-studio .appbar { gap: 5px; padding: 0 7px; }
+  .work-title { max-width: none; }
+  .work-title h1 { font-size: 15px; }
+  .work-title p { font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .piano-studio .library-trigger { font-size: 12px; padding: 6px; }
+  .reading-tools .practice, .reading-tools .score-controls { min-height: 35px; padding: 3px 7px; }
+  .reading-tools .practice-toolbar label, .reading-tools .practice-toolbar output, .reading-tools .view-controls { font-size: 11px; }
+  .reading-tools .selection-actions { gap: 3px; }
+  .piano-studio .selection-actions button { font-size: 11px; padding: 4px; }
+  .measure-map { padding: 2px 8px; font-size: 12px; }
+  .map-track { touch-action: pan-x; }
+  .piano-studio .map-track button { min-width: 33px; }
+  .piano-studio .transport-status { font-size: 10px; }
+  .is-practicing .map-host, .is-practicing .reading-tools .practice-toolbar, .is-practicing .reading-tools .practice.no-selection { display: none; }
+  .piano-studio .transport-dock .play-button { font-size: 13px; }
+  .piano-studio .region-strip { gap: 8px; padding: 3px 8px; font-size: 11px; }
+  .piano-studio .region-strip button { font-size: 11px; }
+}
+@media (max-height: 650px) {
+  .piano-studio .appbar { height: 45px; }
+  .piano-studio .transport-status, .map-host, .is-practicing .reading-tools { display: none; }
+  .piano-studio .transport-dock { max-height: 48dvh; overflow-y: auto; }
+}

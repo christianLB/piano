@@ -1,0 +1,34 @@
+Partituras para piano · Ediciones Noctave
+
+Se conserva el documento score.musicxml de cada archivo MXL original, con
+sus créditos y licencias. Solo se descomprimió y se cambió el nombre de archivo.
+
+Ediciones de Noctave bajo CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+W. A. Mozart · Sonata en Do mayor, K. 545, I
+Alejandro Sierra / Mutopia Project, CC BY-SA 3.0
+https://noctavepiano.com/partitions/mozart-sonate-k545-1/
+
+Ludwig van Beethoven · Sonata Op. 27 n.º 2, I
+Stewart Holmes / Mutopia Project, CC BY-SA 2.5
+https://noctavepiano.com/partitions/beethoven-sonate-op27-2-1/
+
+Robert Schumann · Melodía, Op. 68 n.º 1
+Philippe Hézaine / Mutopia Project, CC BY-SA 2.5
+https://noctavepiano.com/partitions/schumann-melodie-op68-1/
+
+Ediciones de Noctave bajo CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Frédéric Chopin · Preludio en Mi menor, Op. 28 n.º 4
+Magnus Lewis-Smith / Mutopia Project
+https://noctavepiano.com/partitions/chopin-prelude-op28-4/
+
+Friedrich Burgmüller · Arabesque, Op. 100 n.º 2
+Bas Wassink / Mutopia Project
+https://noctavepiano.com/partitions/burgmuller-op100-2/
+
+Erik Satie · Gymnopédie n.º 1
+Evin Robertson / Mutopia Project
+https://noctavepiano.com/partitions/satie-gymnopedie-1/

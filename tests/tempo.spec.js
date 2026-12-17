@@ -37,7 +37,7 @@ test('timed take advances through omissions, saves, replays and reopens a bar',a
   await expect(page.locator('[data-note-id]')).toHaveCount(22);
   await page.keyboard.press('p');
   await page.locator('.take-history').first().click();
-  await page.getByRole('button',{name:/Compás 1 · .*de ritmo/}).click();
+  await page.getByRole('dialog',{name:'Tu interpretación'}).getByRole('button',{name:/Compás 1 · .*de ritmo/}).click();
   await expect(page.locator('.tempo-bar')).toBeVisible();
   await page.keyboard.press('Escape');
   await button(page,'Practicar a mi ritmo').click();

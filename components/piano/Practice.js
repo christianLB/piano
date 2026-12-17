@@ -8,7 +8,7 @@ import { passage } from '../../lib/study.mjs';
 import Fingerings from './Fingerings';
 import { intersects, rectangle, toggleSelection, readAnnotations, storageKey, parseNotebookBackup } from "../../lib/score-practice.mjs";
 
-export default function Practice({ study, notebook, osmd, container, xml, onNavigate, onRegion, measures = [], onNotebook, staffHands = {}, activeHand = 'both', dimHands = true, soundingMarks }) {
+export default function Practice({ onFingers, study, notebook, osmd, container, xml, onNavigate, onRegion, measures = [], onNotebook, staffHands = {}, activeHand = 'both', dimHands = true, soundingMarks }) {
   const targets = useRef(new Map());
   const notesByLocation = useRef(new Map());
   const highlighted = useRef(new Set());
@@ -33,6 +33,15 @@ export default function Practice({ study, notebook, osmd, container, xml, onNavi
   const [phrase, setPhrase] = useState(null);
   const [annotation, setAnnotation] = useState(null);
   const [fingerNote, setFingerNote] = useState(null);
+
+  useEffect(()=>{
+    const result={};
+    for (const mark of records.filter(r=>r.kind==='finger')) {
+      const loc=targets.current.get(mark.start)?.elements[0]?.dataset.noteLocation;
+      if (loc) result[loc]=mark.label;
+    }
+    onFingers(result);
+  },[records,onFingers]);
 
   const paintSoundingNotes = () => {
     const next = new Set(currentMarks.current.flatMap(mark => notesByLocation.current.get(mark.key) || []));

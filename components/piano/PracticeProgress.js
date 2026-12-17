@@ -1,12 +1,16 @@
 import StudioDialog from './StudioDialog';
 import { handLabel } from '../../lib/practice-progress.mjs';
 
-export default function PracticeProgress({ open, onClose, records, title, onResume, onRepeat, onReview, onExport }) {
+export default function PracticeProgress({ open, onClose, records, title, onResume, onRepeat, onReview, onExport, timed, onTimed }) {
   return <StudioDialog open={open} onClose={onClose} title="Mi progreso" wide>
+    {!!timed.length && <div className="tempo-panel"><h3>A tempo · {timed.length} tomas</h3>
+      {timed.map(item=><button key={item.id} className="take-history" onClick={()=>onTimed(item)}>
+        {item.context.region?.label || 'Obra completa'} · {handLabel(item.context.mode)} · {item.bpm} BPM · Notas {item.summary.pitch??'—'}% · Ritmo {item.summary.rhythm??'—'}%
+      </button>)}</div>}
     <p className="panel-intro">{title} · A mi ritmo</p>
     <p className="progress-caption">Estudiamos alturas. El ritmo, la duración y la técnica todavía no se evalúan. Los acordes se pueden completar por partes.</p>
     <div className="progress-heading"><span>Últimos 50 intentos · en este navegador</span>
-      <button disabled={!records.length} onClick={onExport}>Exportar progreso</button></div>
+      <button disabled={!records.length && !timed.length} onClick={onExport}>Exportar progreso</button></div>
     {!records.length && <p className="empty-notebook">Tu primer intento aparecerá acá. Elegí una mano y pulsá «Practicar a mi ritmo».</p>}
     <ol className="attempt-list" aria-label="Intentos de práctica">
       {records.map(record => <li key={record.id}>

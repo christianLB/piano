@@ -1,3 +1,11 @@
+import { readTakes } from '../../lib/tempo.mjs';
+function RecentTake({hash}) {
+  if (!hash || typeof window==='undefined') return null;
+  try {
+    const take=readTakes(localStorage,hash)[0];
+    return take ? <small className="last-take">Última toma · {take.bpm} BPM · Notas {take.summary.pitch??'—'}% · Ritmo {take.summary.rhythm??'—'}%</small> : null;
+  } catch { return null; }
+}
 import { useEffect, useRef, useState } from 'react';
 import { catalog, fetchScore, hashXml, MAX_XML_BYTES, readSession, scoreCache } from '../../lib/library.mjs';
 import StudioDialog from './StudioDialog';
@@ -96,6 +104,7 @@ export default function Library({ onOpen, busy, current, onFailure }) {
       <ul className="score-catalog">{entries.map(entry => <li key={entry.id} data-testid={`score-${entry.id}`} className={`${current?.id === entry.id ? 'current-score' : ''} ${entry.pdf ? 'facsimile-card' : ''}`}>
         <div className="card-top"><span>{entry.composer}</span><button className="favorite" aria-label={`Favorito ${entry.title}`} aria-pressed={favorites.includes(entry.id)} onClick={() => toggleFavorite(entry.id)}>{favorites.includes(entry.id) ? '★' : '☆'}</button></div>
         <h3>{entry.title}</h3><p>{entry.detail}</p>
+        {expanded && <RecentTake hash={cached.find(item=>item.id===entry.id)?.hash}/>}
         {entry.pdf ? <div className="edition-links"><button onClick={() => setReading(entry)}>Leer las 13 páginas</button><button disabled={busy || !!pending} onClick={() => open(entry)}>Practicar el inicio</button>
           <small>Primer sistema interactivo · dos manos</small></div> : <div className="card-bottom"><button disabled={busy || !!pending} onClick={() => open(entry)}>{current?.id === entry.id ? 'Volver a abrir' : 'Abrir partitura'}</button>
           <span>{cached.some(item => item.id === entry.id) ? '✓ Sin conexión' : entry.local ? 'Personal' : 'Disponible'}</span></div>}

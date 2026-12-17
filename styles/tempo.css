@@ -1,0 +1,65 @@
+.is-practicing.timed-live #score-display img { visibility:visible }
+.piano-studio.timed-live .app-actions {visibility:hidden}
+.piano-studio .digit-path {flex-wrap:wrap;overflow-wrap:anywhere}
+.piano-studio .digit-path small {display:block;width:100%;font-size:11px;color:#527064}
+.piano-studio .transport-dock .tempo-toggle { background:#badfda; color:#113d36; font-weight:650; border-color:#badfda }
+.piano-studio .transport-dock .tempo-toggle:hover { background:#dcf6be }
+.tempo-panel,.finger-settings {font-size:13px;line-height:1.55;color:#385751}
+.tempo-panel h3 {font:600 19px Georgia,serif;color:#193e37;margin:6px 0}
+.tempo-panel p,.tempo-panel small {display:block;margin:10px 0;color:#526960}
+.take-heading,.take-buttons,.timing-key,.tempo-bar,.speed-row,.meter,.beat-lights {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.take-heading {justify-content:space-between;margin-bottom:16px}
+.take-grid,.take-fields,.take-stats,.finger-settings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.take-grid section,.take-stats>div,.finger-settings {border:1px solid #d5e0d7;background:#fffefa;border-radius:12px;padding:15px}
+.tempo-panel .take-buttons button[aria-pressed=true],.piano-studio .tempo-panel .go-take {background:#164f42;color:#fff;padding:10px 18px;font-weight:600}
+.tempo-panel label,.finger-settings label {display:block;margin:9px 0}
+.tempo-panel :is(select,input:not([type=checkbox])),.finger-settings select {display:block;width:100%;margin-top:5px;font-size:12px;padding:5px;max-width:100%}
+.tempo-panel input[type=checkbox] {vertical-align:middle;margin-right:5px}
+.take-fields {align-items:center;gap:0 12px}
+.speed-row {background:#ebf3e7;padding:12px 14px;border-radius:8px;font-size:17px}
+.speed-row input {flex:1}
+.tempo-panel details {margin:14px 0;border-top:1px solid #d9e3dd;padding-top:12px}
+.tempo-panel summary {cursor:pointer;font-weight:600}
+.tempo-panel .take-history {display:block;text-align:left;width:100%;margin:5px 0}
+.take-stats {grid-template-columns:repeat(4,1fr)}
+.take-stats strong {display:block;font: 25px Georgia, serif;color:#14514a}
+.take-details {max-height:30vh;overflow-y:auto}
+.take-details>div {display:grid;grid-template-columns:repeat(4,1fr);padding:5px 10px;border-top:1px solid #dee5dd;font-variant-numeric:tabular-nums}
+.timing-key {margin:15px 0;justify-content:space-between}
+[data-result=early], [data-timing=early] {--timing:#1766c1}
+[data-result=late], [data-timing=late] {--timing:#b4530d}
+[data-result=ok], [data-timing=ok] {--timing:#07834a}
+[data-result=wrong] {--timing:#c32a32}
+[data-result=miss], [data-timing=miss] {--timing:#79858c}
+[data-result=uncertain], [data-timing=uncertain] {--timing:#8651a1}
+#score-display [data-timing],#score-display [data-timing] path {fill:var(--timing)!important}
+[data-result] {color:var(--timing)}
+.tempo-bar {font-size:13px;margin:2px 0 10px;justify-content:center;gap:9px 20px}
+.tempo-bar b {border-radius:8px;background:#fffefa;padding:3px 8px}
+.tempo-bar button {margin-left:auto}
+.tempo-bar strong {font-size:16px;color:#dcf6be}
+.beat-lights i {width:9px;height:9px;border-radius:50%;background:#66847c}
+.beat-lights .lit {background:#dcf6be;box-shadow:0 0 9px #dcf6be}
+.workbench .count-over {position:absolute;inset:30% auto auto 50%;transform:translateX(-50%);z-index:20;pointer-events:none;background:#103934e8;border:3px solid #bfdfaa;box-shadow:0 6px 34px #143c3636;color:#dcf6be;font:56px/90px Georgia,serif;width:96px;text-align:center;border-radius:50%}
+.virtual-keyboard:not([data-range=octave]) {width:min(100%,1380px)}
+.virtual-keyboard-header {flex-wrap:wrap}
+.piano-studio .virtual-keyboard-header select {font-size:11px;padding:3px 5px;background:#21483f;border-color:#58736b;color:white;width:auto}
+.virtual-keys .key-digit {color:white;background:#497662;line-height:15px;min-width:15px;border-radius:10px}
+.map-track .trouble.rhythm:before {background:repeating-linear-gradient(90deg,#397cb8 0 3px,#dd9444 3px 6px)}
+.last-take {display:block;font-size:11px;font-weight:600;color:#2d6c56}
+.finger-settings {padding:8px 12px;margin:10px 0;gap:0 12px}
+.finger-settings label {margin:3px 0}
+@media(max-width:700px) {
+  .take-grid {grid-template-columns:1fr}
+  .take-stats {grid-template-columns:repeat(2,1fr);gap:6px}
+  .take-grid section {padding:10px}
+  .tempo-bar {font-size:11px;gap:6px}
+  .tempo-bar strong {font-size:12px}
+  .virtual-keyboard:not([data-range=octave]) .virtual-keys span {font-size:8px}
+  .virtual-keyboard[data-range=full] .virtual-keys span,.virtual-keyboard[data-range=full] kbd {display:none}
+  .virtual-keyboard-header small {display:none}
+  .virtual-keyboard-header {gap:4px}
+  .piano-studio .virtual-keyboard-header select {max-width:85px}
+}
+#score-display [data-tempo-target] {filter:drop-shadow(0 0 4px #dca144)}
+.tempo-panel .tap-test button {margin-right:6px; touch-action:manipulation}

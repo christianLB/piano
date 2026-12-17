@@ -38,10 +38,10 @@ export function MeasureMap({ measures, current, region, trouble, saved, onSelect
       onPointerMove={drag} onPointerUp={drag} onPointerCancel={() => { anchor.current = null; setPreview(null); }}>
       {measures.map((_, index) => {
         const stats = trouble.get(index);
-        const description = 'Elegir compás ' + (index + 1) + (stats ? ` · ${stats.errors} errores · ${stats.skipped} omisiones` : '');
+        const description = 'Elegir compás ' + (index + 1) + (stats ? ` · ${stats.errors} errores · ${stats.skipped} omisiones${stats.rhythm ? " · "+stats.rhythm+" de ritmo" : ""}` : '');
         return <button key={index} aria-label={description} title={description}
           aria-current={index === current ? 'step' : undefined}
-          className={[index >= first && index <= last ? 'chosen' : '', stats ? 'trouble' : '', saved.has(index) ? 'bookmarked' : ''].join(' ')}
+          className={[index >= first && index <= last ? 'chosen' : '', stats ? (stats.rhythm?'trouble rhythm':'trouble') : '', saved.has(index) ? 'bookmarked' : ''].join(' ')}
           onPointerDown={event => {
             if (event.button !== 0) return;
             anchor.current = event.shiftKey ? first : index;
@@ -102,7 +102,7 @@ export default function Passage({ container, targets, records, measures, onRegio
   const option = (key, title, disabled = false) => <label className="check-line">
     <input type="checkbox" checked={options[key]} disabled={busy || disabled}
       onChange={event => setOptions(previous => ({ ...previous, [key]: event.target.checked }))} />{title}</label>;
-  const mostDifficult = [...trouble.entries()].sort(([, a], [, b]) => b.errors + b.skipped - a.errors - a.skipped)[0];
+  const mostDifficult = [...trouble.entries()].sort(([, a], [, b]) => b.errors + b.skipped + (b.rhythm||0) - a.errors - a.skipped - (a.rhythm||0))[0];
   return <>
     {region && <RangeShade container={container} targets={targets} first={first} last={last} />}
     {map && createPortal(<MeasureMap measures={measures} current={current} region={region} trouble={trouble}
@@ -134,7 +134,7 @@ export default function Passage({ container, targets, records, measures, onRegio
       </>}
       <button className="wide-action" disabled={!ready} onClick={() => onSuggest(first, last)}>{region ? 'Sugerir digitación' : 'Digitar compás ' + (current + 1)}</button>
       {mostDifficult && <><h3>Para repasar</h3><button className="review-bar" onClick={() => onReview(mostDifficult[0])}>
-        Compás {mostDifficult[0] + 1} · {mostDifficult[1].errors} errores · {mostDifficult[1].skipped} omisiones</button>
+        Compás {mostDifficult[0] + 1} · {mostDifficult[1].errors} errores · {mostDifficult[1].skipped} omisiones{mostDifficult[1].rhythm ? " · "+mostDifficult[1].rhythm+" de ritmo" : ""}</button>
         <p>Las marcas ámbar muestran dificultades de esta mano en el historial guardado.</p></>}
       {!region && <><h3>Estudiar por partes</h3><p>Al aislar un pasaje podés alternar escucha y silencio, ajustar el tempo y ampliar la frase con cada avance.</p></>}
       <h3>Mis pasajes</h3>

@@ -1,3 +1,4 @@
+import { studyStorage } from '../../lib/workspace.mjs';
 import {useMemo,useState} from 'react';
 import {readTakes} from '../../lib/tempo.mjs';
 import {readProgress} from '../../lib/practice-progress.mjs';
@@ -31,11 +32,11 @@ function Progress({item}) {
   const result=useMemo(()=>{
     if(!item.hash || typeof window==='undefined')return null;
     try {
-      const t=readTakes(localStorage,item.hash)[0];
-      const p=readProgress(localStorage,item.hash)[0];
+      const t=readTakes(studyStorage,item.hash)[0];
+      const p=readProgress(studyStorage,item.hash)[0];
       if(t && (!p || t.date>=p.updatedAt)) return 'A tempo · '+t.bpm+' BPM · Notas '+(t.summary.pitch??'—')+'% · Ritmo '+(t.summary.rhythm??'—')+'%';
       if(p) return 'A mi ritmo · '+p.index+' de '+p.summary.total+' posiciones';
-      const last=readSession(localStorage,item.hash);
+      const last=readSession(studyStorage,item.hash);
       if(last.position>0) return 'Continuar · Pulso '+(Math.floor(last.position)+1)+(last.bpm?' · '+last.bpm+' BPM':'');
     }catch{}
     return null;

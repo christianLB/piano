@@ -1,10 +1,11 @@
+import { studyStorage } from '../../lib/workspace.mjs';
 import { useEffect, useRef, useState } from 'react';
 
 export default function Facsimile({ entry, busy, onPractice, onBack }) {
   const pageKey = 'piano-reading:v1:' + entry.id;
   const [page, setPage] = useState(() => {
     try {
-      const saved = Number(localStorage.getItem(pageKey));
+      const saved = Number(studyStorage.getItem(pageKey));
       return Number.isInteger(saved) && saved >= 1 && saved <= entry.pages ? saved : 1;
     } catch { return 1; }
   });
@@ -12,7 +13,7 @@ export default function Facsimile({ entry, busy, onPractice, onBack }) {
   const viewport = useRef(null);
   useEffect(() => {
     viewport.current?.scrollTo(0, 0);
-    try { localStorage.setItem(pageKey, String(page)); } catch {}
+    try { studyStorage.setItem(pageKey, String(page)); } catch {}
   }, [page, pageKey]);
   return <section className="facsimile" aria-label="Lectura de 20 ans">
     <div className="reading-intro"><button onClick={onBack}>‹ Biblioteca</button><span>Alkan · Les quatre âges, Op. 33</span></div>

@@ -1,3 +1,4 @@
+import { studyStorage } from '../../lib/workspace.mjs';
 import { useState, useRef, useEffect } from 'react';
 import { sourcePosition } from '../../lib/musicxml';
 import { WebAudioTransport } from '../../lib/playback';
@@ -19,17 +20,17 @@ export default function useTempo({score,hash,bpm,context,container,prepare,move,
   const calibration=useRef(null);
 
   useEffect(()=>{
-    try { setSettings({...defaults,...JSON.parse(localStorage.getItem('tempo-options:v1'))}); } catch {}
+    try { setSettings({...defaults,...JSON.parse(studyStorage.getItem('tempo-options:v1'))}); } catch {}
   },[]);
   const change=values=>{
     const next={...settings,...values};
     setSettings(next);
-    try { localStorage.setItem('tempo-options:v1',JSON.stringify(next)); } catch {}
+    try { studyStorage.setItem('tempo-options:v1',JSON.stringify(next)); } catch {}
   };
   useEffect(()=>{
     setPanel(null);
     if (!hash) return;
-    try { setTakes(readTakes(localStorage,hash)); }
+    try { setTakes(readTakes(studyStorage,hash)); }
     catch { setTakes([]); fail('No se pudo leer el historial a tempo. Se conservó la copia anterior.'); }
   },[hash]);
 
@@ -217,7 +218,7 @@ export default function useTempo({score,hash,bpm,context,container,prepare,move,
             const slow=take.played.length && take.summary.wrong+take.summary.missed>=2;
             setBpm(Math.min(220,Math.max(30,speed+(clean?4:slow?-4:0))));
           }
-          try { setTakes(saveTake(localStorage,hash,take)); }
+          try { setTakes(saveTake(studyStorage,hash,take)); }
           catch { setTakes([take,...takes]); fail('El intento quedó en memoria. No hay espacio para guardar el historial a tempo.'); }
         }
         setPanel(take);

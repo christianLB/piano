@@ -199,5 +199,5 @@ test('library visual baseline on desktop and mobile',async({page})=>{
   await page.evaluate(()=>window.scrollTo(0,0));
   await expect(page).toHaveScreenshot('library-desktop.png',{maxDiffPixelRatio:0.002});
   await page.setViewportSize({width:390,height:844});
-  await expect(page.getByRole('region',{name:'Biblioteca de partituras'})).toHaveScreenshot('library-mobile.png',{maxDiffPixelRatio:0.002});
+  await expect(page.getByRole('dialog',{name:'Biblioteca',exact:true})).toHaveScreenshot('library-mobile.png',{maxDiffPixelRatio:0.002});
 });

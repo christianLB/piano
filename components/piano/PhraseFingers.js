@@ -1,3 +1,4 @@
+import { studyStorage } from '../../lib/workspace.mjs';
 import { useState } from 'react';
 import { suggestFingers, handProfile, describePath } from '../../lib/study.mjs';
 import StudioDialog from './StudioDialog';
@@ -9,13 +10,13 @@ export default function PhraseFingers({ line, staffHands, records, save, close, 
   const personal = new Map(records.filter(item => item.kind === 'finger').map(item => [item.start, item.label]));
   const [pins, setPins] = useState(new Map());
   const [profiles,setProfiles]=useState(()=>{
-    try { return JSON.parse(localStorage.getItem('finger-profiles:v2')) || {}; } catch { return {}; }
+    try { return JSON.parse(studyStorage.getItem('finger-profiles:v2')) || {}; } catch { return {}; }
   });
   const profile={...handProfile,...profiles[hand]};
   const change=opts=>{
     const next={...profiles,[hand]:{...profile,...opts}};
     setProfiles(next);
-    try { localStorage.setItem('finger-profiles:v2',JSON.stringify(next)); } catch {}
+    try { studyStorage.setItem('finger-profiles:v2',JSON.stringify(next)); } catch {}
   };
   const editor=new Map(notes.filter(n=>/^[1-5]$/.test(n.editorial)).map(n=>[n.id,n.editorial]));
   const fixed = new Map([...pins, ...editor, ...personal]);

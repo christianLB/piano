@@ -1,3 +1,4 @@
+import { studyStorage, readyWorkspace } from '../lib/workspace.mjs';
 import Head from "next/head";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cursorBeat, parseMusicXML, sourcePosition, performancePosition } from "../lib/musicxml";
@@ -34,7 +35,26 @@ const revealCursor = (cursor) => {
   element.style.pointerEvents = "none";
 };
 
-export default function PlaybackLab() {
+export default function StudyGate(){
+  const [ready,setReady]=useState(false);
+  const [generation,setGeneration]=useState(0);
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    const update=()=>setGeneration(n=>n+1);
+    window.addEventListener('piano-space-changed',update);
+    readyWorkspace().then(()=>setReady(true)).catch(()=>setError('No se pudo acceder al almacenamiento. Revisá los permisos del navegador y volvé a intentar. Los originales se conservan.'));
+    return ()=>window.removeEventListener('piano-space-changed',update);
+  },[]);
+  return ready?<PlaybackLab key={generation} switched={generation>0}/>:<main role={error?'alert':'status'} className="study-loading">{error||'Abriendo tu espacio de estudio…'}</main>;
+}
+
+function PlaybackLab({switched}) {
+  const [writeError,setWriteError]=useState('');
+  useEffect(()=>{
+    const warn=event=>setWriteError(event.detail);
+    window.addEventListener('piano-write-error',warn);
+    return ()=>window.removeEventListener('piano-write-error',warn);
+  },[]);
   const mapRef = useRef(null);
   const passageRef = useRef(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -88,7 +108,7 @@ export default function PlaybackLab() {
     const saved = practiceContext.current;
     if (!saved || !state) return;
     try {
-      setProgress(saveProgress(localStorage, saved.hash, practiceRecord(state, saved.context, status)));
+      setProgress(saveProgress(studyStorage, saved.hash, practiceRecord(state, saved.context, status)));
       setProgressError('');
     } catch { setProgressError('No se pudo guardar el progreso. El almacenamiento está lleno, bloqueado o contiene datos que no se pudieron leer. Los datos anteriores se conservan.'); }
   };
@@ -201,7 +221,7 @@ export default function PlaybackLab() {
     const narrow = window.matchMedia('(max-width: 1050px)');
     const hideDrawer = () => { if (narrow.matches) setPanelOpen(false); };
     setPanelOpen(!narrow.matches);
-    try { setNotebookOpen(localStorage.getItem('piano-ui:notebook') === 'open'); } catch {}
+    try { setNotebookOpen(studyStorage.getItem('piano-ui:notebook') === 'open'); } catch {}
     narrow.addEventListener('change', hideDrawer);
     return () => narrow.removeEventListener('change', hideDrawer);
   }, []);
@@ -211,7 +231,7 @@ export default function PlaybackLab() {
       setFocus(false);
       if (window.innerWidth <= 1050) setPanelOpen(false);
     }
-    try { localStorage.setItem('piano-ui:notebook', open ? 'open' : 'closed'); } catch {}
+    try { studyStorage.setItem('piano-ui:notebook', open ? 'open' : 'closed'); } catch {}
   };
 
   const persistSession = () => {
@@ -220,7 +240,7 @@ export default function PlaybackLab() {
     const serialized = JSON.stringify(snapshot.data);
     if (lastSaved.current === snapshot.hash + serialized) return;
     try {
-      localStorage.setItem(sessionKey(snapshot.hash), serialized);
+      studyStorage.setItem(sessionKey(snapshot.hash), serialized);
       lastSaved.current = snapshot.hash + serialized;
       setSessionError('');
     } catch { setSessionError('No se pudo guardar la posición. El almacenamiento del navegador está bloqueado o lleno.'); }
@@ -335,7 +355,7 @@ export default function PlaybackLab() {
       setSourceXml(xml);
       setCurrentEntry(entry);
       practiceContext.current = null;
-      try { setProgress(readProgress(localStorage, entry.hash)); setProgressError(''); }
+      try { setProgress(readProgress(studyStorage, entry.hash)); setProgressError(''); }
       catch { setProgress([]); setProgressError('No se pudo leer el progreso guardado. Tus datos se conservaron sin cambios.'); }
       syncCursor(restoredPosition);
       positionRef.current = restoredPosition;
@@ -523,7 +543,7 @@ export default function PlaybackLab() {
       <main className="studio-shell">
         <header className="appbar">
           <a className="studio-brand" href="/" aria-label="Piano Playback Lab"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 30V8h4v11h3v11zm10 0V19h2V5h5v14h2v11zm12 0V19h3V2h5v28z" /></svg><span>piano</span></a>
-          <Library onOpen={loadScore} busy={starting || !!tempo.live} current={currentEntry} onFailure={() => setLoading(false)} />
+          <Library switched={switched} beforeBackup={()=>{finishPractice();pause();persistSession();}} onOpen={loadScore} busy={starting || !!tempo.live} current={currentEntry} onFailure={() => setLoading(false)} />
           <div className="work-title"><h1>{currentEntry?.title || 'Preparando tu partitura'}</h1><p>{currentEntry?.composer || 'Tu espacio de práctica'}</p></div>
           <div className="app-actions">
             <button aria-label="Pasaje" className="passage-toggle" disabled={!score} aria-pressed={panelOpen && !notebookOpen && !focus}
@@ -551,6 +571,7 @@ export default function PlaybackLab() {
         </div>
 
         {error && <p role="alert" className="studio-error">{error}</p>}
+        {writeError && <p role="alert" className="studio-error">{writeError}</p>}
         {sessionError && <p role="alert" className="studio-error">{sessionError}</p>}
         {progressError && <p role="alert" className="studio-error">{progressError}</p>}
         {score && !loading && <Practice onFingers={setDigits} notebook={notebookRef.current} osmd={osmdRef.current} container={containerRef.current} xml={sourceXml}
@@ -635,7 +656,7 @@ export default function PlaybackLab() {
           </div>
           <div className="transport-status"><span><i className={playing ? 'playing-dot' : ''} />{playing ? (silent ? 'Tu turno · sin sonido' : region && options.echo ? 'Guía · eco' : 'Reproduciendo') : 'Listo para practicar'}{pass > 1 && <> · <span aria-label="Pasada">Pasada {pass}</span></>}</span>
             <span>{channel !== 'all' ? 'Escucha individual de pentagrama' : hands.mode === 'both' ? 'Ambas manos' : `Mano ${hands.mode === 'right' ? 'derecha' : 'izquierda'}${hands.accompaniment > 0 ? ' · con acompañamiento' : ' · sola'}`}</span>
-            <span className="save-caption">{progressError || sessionError ? 'Guardado pendiente' : 'Guardado en este navegador'}</span></div></>}
+            <span className="save-caption">{progressError || sessionError || writeError ? 'Guardado pendiente' : 'Guardado en este navegador'}</span></div></>}
         </footer>
         <TempoDialog t={tempo} bpm={bpm} setBpm={setBpm} context={context} measures={score?.measures}
           free={()=>{tempo.setPanel(null);launchPractice(context,null,true);}}/>

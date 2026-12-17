@@ -49,8 +49,10 @@ test('search, favorites, cached reopening and exact work resume',async({page,con
   await ready(page);
   await expand(page);
   await page.getByLabel('Buscar partituras').fill('clementi');
-  await expect(page.locator('.score-catalog li')).toHaveCount(2);
-  await page.getByLabel('Favorito Sonatina Op. 36 n.º 1 · I').click();
+  await expect(page.locator('.score-catalog li')).toHaveCount(4);
+  for(const id of ['clementi','clementi-3','clementi-sonatine-op36-1-2','clementi-sonatine-op36-1-3'])
+    await expect(page.getByTestId('score-'+id)).toBeAttached();
+  await page.getByLabel('Favorito Sonatina Op. 36 n.º 1 · I',{exact:true}).click();
   await page.getByTestId('score-clementi').getByRole('button',{name:'Abrir partitura'}).click();
   await expect(page.getByTestId('score-info')).toContainText('38 compases');
   await page.getByLabel('Ir al compás',{exact:true}).fill('8');

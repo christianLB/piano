@@ -1,0 +1,116 @@
+const {test,expect}=require('@playwright/test');
+const JSZip=require('jszip');
+const fs=require('node:fs');
+const shelf=require('../lib/shelf.json');
+const btn=(page,name)=>page.getByRole('button',{name,exact:true});
+const card=(page,id)=>page.getByTestId('score-'+id);
+const file=(name,buffer)=>({name,mimeType:'application/octet-stream',buffer:Buffer.from(buffer)});
+const sample=fs.readFileSync('tests/fixtures/repeat-tempo.musicxml');
+const piece='chopin-nocturne-op9-2';
+async function compressed(){
+  const zip=new JSZip();
+  zip.file('META-INF/container.xml','<container><rootfiles><rootfile full-path="part/score.musicxml"/></rootfiles></container>');
+  zip.file('part/score.musicxml',sample);
+  return zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
+}
+test.beforeEach(async({page})=>{
+  await page.goto('/');
+  await expect(page.locator('[data-note-id]')).toHaveCount(22,{timeout:60000});
+  await btn(page,'Biblioteca').click();
+});
+test('search by opus, preview the actual engraving, play and reopen cached edition offline',async({page,context})=>{
+  await page.getByLabel('Buscar partituras').fill('chopin nocturno op 9 n 2');
+  await expect(page.locator('.score-catalog li')).toHaveCount(1);
+  await card(page,piece).getByRole('button',{name:/Detalles de/}).click();
+  await expect(page.locator('.edition-paper [data-note-location]').first()).toBeAttached();
+  await expect(page.locator('.edition-results')).toContainText('pasos hasta el final');
+  await expect(page.locator('.edition-source')).toContainText('Noctave edition');
+  await expect(page.locator('.edition-results')).toContainText('557 de 557 posiciones vinculadas');
+  const ids=await page.locator('.edition-paper [data-note-id]').evaluateAll(heads=>heads.map(h=>h.dataset.noteId));
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids).toContain('m/1/s/1/t/3_8/v/5/e/0/n/51/1');
+  await page.screenshot({path:'test-results/edition-preview.png'});
+  await btn(page,'Abrir en el atril').click();
+  await expect(page.locator('h1')).toContainText('Nocturno');
+  await btn(page,'▶ Reproducir').click();
+  await expect(btn(page,'Pausar')).toBeVisible();
+  await btn(page,'Pausar').click();
+  await btn(page,'Biblioteca').click();
+  await btn(page,'Recientes').click();
+  await context.setOffline(true);
+  await btn(card(page,piece),'Volver a abrir').click();
+  await expect(page.getByRole('dialog',{name:'Biblioteca'})).not.toBeVisible();
+  await expect(page.locator('main [role=alert]')).toHaveCount(0);
+});
+test('mixed import keeps good entries, flags a duplicate, rejects errors and preserves current work',async({page})=>{
+  await btn(page,'Importar lote').click();
+  await page.getByLabel('Elegir archivos').setInputFiles([
+    file('suite.mxl',await compressed()),file('copy.musicxml',sample),file('wrong.xml','<not-music/>'),
+    file('other.musicxml',fs.readFileSync('public/demo.musicxml')),file('empty.mxl','bad archive')]);
+  await expect(page.locator('.import-log li')).toHaveCount(5);
+  await expect(page.locator('[data-state=Importada]')).toHaveCount(2);
+  await expect(page.locator('[data-state=Duplicada]')).toHaveCount(1);
+  await expect(page.locator('[data-state=Rechazada]')).toHaveCount(2);
+  await expect(page.locator('[data-note-id]')).toHaveCount(22);
+  await btn(page,'Ver mis archivos').click();
+  await expect(page.locator('.score-catalog li')).toHaveCount(2);
+  await page.reload();
+  await btn(page,'Biblioteca').click();
+  await btn(page,'Mis archivos').click();
+  await page.getByLabel('Buscar partituras').fill('suite');
+  await btn(page,'Abrir partitura').click();
+  await expect(page.getByTestId('score-info')).toContainText('3 notas');
+});
+test('collections persist, filter, rename and delete without removing scores',async({page})=>{
+  await card(page,'bach').getByRole('button',{name:/Colecciones de/}).click();
+  await page.getByLabel('Nombre de la colección').fill('Recital');
+  await btn(page,'Crear colección').click();
+  await expect(page.locator('.membership')).toHaveAttribute('aria-pressed','true');
+  await btn(page,'Listo').click();
+  await page.reload();
+  await btn(page,'Biblioteca').click();
+  await page.getByLabel('Ver colección').selectOption({label:'Recital'});
+  await expect(page.locator('.score-catalog li')).toHaveCount(1);
+  await expect(card(page,'bach')).toBeVisible();
+  await btn(page,'Colecciones').click();
+  await btn(page,'Renombrar').click();
+  await page.getByLabel('Nombre de la colección').fill('Examen');
+  await btn(page,'Guardar nombre').click();
+  await expect(page.locator('.collection-row')).toContainText('Examen');
+  await btn(page,'Eliminar').click();
+  await btn(page,'Confirmar eliminación').click();
+  await btn(page,'‹ Volver a la biblioteca').click();
+  await expect(page.locator('.score-catalog li')).toHaveCount(shelf.length);
+});
+test('folder import, HTTPS link, drag and drop and external index work on narrow screens',async({page},testInfo)=>{
+  await page.setViewportSize({width:390,height:844});
+  await btn(page,'Más ediciones').click();
+  await expect(page.locator('.external-editions>a').first()).toHaveAttribute('href',/^https:\/\/noctavepiano.com/);
+  await btn(page,'Importar lote').click();
+  const dir=testInfo.outputPath('folder');
+  fs.mkdirSync(dir+'/nested',{recursive:true});fs.writeFileSync(dir+'/nested/sample.musicxml',sample);
+  await page.getByLabel('Elegir carpeta').setInputFiles(dir);
+  await expect(page.locator('[data-state=Importada]')).toHaveCount(1);
+  await expect(btn(page,'Ver mis archivos')).toBeEnabled();
+  await page.route('https://scores.example.org/example.xml',route=>route.fulfill({path:'public/demo.musicxml',headers:{'access-control-allow-origin':'*'}}));
+  await page.getByLabel('Enlace MusicXML').fill('https://scores.example.org/example.xml');
+  await btn(page,'Importar enlace').click();
+  await expect(page.locator('.import-log')).toContainText('example.xml');
+  await expect(btn(page,'Ver mis archivos')).toBeEnabled();
+  await btn(page,'Ver mis archivos').click();
+  await expect(page.locator('.score-catalog li')).toHaveCount(2);
+  const data=await page.evaluateHandle(text=>{const d=new DataTransfer();d.items.add(new File([text],'drop.xml'));return d;},sample.toString());
+  await page.locator('.repertoire').dispatchEvent('drop',{dataTransfer:data});
+  await expect(page.locator('[data-state=Duplicada]')).toContainText('drop.xml');
+  expect(await page.locator('.dialog-body').first().evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThan(3);
+});
+test('playback cursor travels to another attack before the bar changes',async({page})=>{
+  await btn(page,'Cerrar biblioteca').click();
+  const marker=page.locator('#score-display img').first();
+  const bounds=await marker.boundingBox();
+  await page.getByLabel('Tempo',{exact:true}).fill('60');
+  await btn(page,'▶ Reproducir').click();
+  await expect.poll(async()=> (await marker.boundingBox()).x-bounds.x,{timeout:3000}).toBeGreaterThan(8);
+  await btn(page,'Pausar').click();
+  await expect(page.getByLabel('Ir al compás',{exact:true})).toHaveValue('1');
+});

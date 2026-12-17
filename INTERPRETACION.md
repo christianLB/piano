@@ -21,7 +21,7 @@ El mapa distingue compases con desvíos de ritmo mediante una marca rayada. La v
 
 Se solicita permiso al pulsar **Micrófono**. Usá auriculares para no volver a captar el metrónomo o el acompañamiento. Medí el ruido ambiente en silencio y tocá un La4 para ajustar la afinación. La medición por pulsaciones estima el retraso combinado con tu reacción, sin medir por separado el retardo del hardware.
 
-El detector local compara picos espectrales, sus armónicos y el inicio de cada sonido. El modo predeterminado se orienta a líneas de una sola nota. En una toma a tempo, si reconoce una voz de un acorde, deja las otras sin evaluar hasta detectar más ataques. El modo experimental admite hasta cuatro candidatos. Octavas, resonancia, pedal, ruido, notas muy graves y ataques rápidos pueden confundirlo. En **A mi ritmo** se pueden tocar las voces de un acorde por separado.
+El detector local compara picos espectrales, sus armónicos y el inicio de cada sonido. El modo predeterminado se orienta a líneas de una sola nota. En una toma a tempo, si reconoce una voz de un acorde, deja las otras sin evaluar hasta detectar más ataques. El modo experimental admite hasta cuatro candidatos. En las mezclas de Do3 con Do4 y de Do4 con Do6 solo identificó la nota más grave. La resonancia, el pedal, el ruido, las notas muy graves y los ataques rápidos también pueden confundirlo. En **A mi ritmo** se pueden tocar las voces de un acorde por separado.
 
 El laboratorio analiza los primeros 15 segundos del primer canal de un archivo de hasta 15 MB. Las muestras de prueba y sus créditos están en [tests/fixtures/acoustic](tests/fixtures/acoustic/CREDITOS.txt). Falta validar en una sala con un piano y micrófono físicos.
 

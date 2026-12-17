@@ -32,10 +32,11 @@ export class PianoDetector {
     this.y=new Float32Array(N);
     this.power=new Float32Array(N/2);
     this.samples=0;
-    this.level=0;
     this.active=new Map();
     this.previously=[];
     this.attack=-1;
+    this.envelope=0;
+    this.frames=[];
     this.lastAttack=-1;
   }
 
@@ -88,8 +89,8 @@ export class PianoDetector {
     for (const value of chunk) energy+=value*value;
     const rms=Math.sqrt(energy/chunk.length);
     const {floor,poly}=this.options;
-    if (rms>floor && (this.level<=floor || rms>this.level*2.35) && now-this.attack>.095) this.attack=now-dt;
-    this.level=rms;
+    if (rms>floor && (this.envelope<=floor || rms>this.envelope*(poly?1.65:2.35)) && now-this.attack>.095) this.attack=now-dt;
+    this.envelope=poly ? Math.max(rms,this.envelope*Math.exp(-dt/.075)) : rms;
     const peaks=rms>floor ? this.peaks() : [];
     let candidates=poly ? peaks : peaks.slice(0,1);
     // A decaying bass string can leave its octave louder than the fundamental.
@@ -97,6 +98,9 @@ export class PianoDetector {
     if (!poly && sustained && this.attack===this.lastAttack && peaks[0]?.pitch===sustained+12) {
       candidates=[{ ...peaks[0], pitch:sustained, hz:peaks[0].hz/2 }];
     }
+    // In a decaying chord a partial may become prominent without a new
+    // attack. Compare absolute energy with the same band 60–100 ms ago.
+    const history=this.frames[0];
     const notes=[], ended=[];
     for (const [pitch,last] of this.active) {
       if (!candidates.some(p=>p.pitch===pitch) && now-last>.055) {
@@ -107,11 +111,23 @@ export class PianoDetector {
       if (now-this.attack<.05 || !this.previously.includes(p.pitch)) continue;
       const repeated=this.attack>this.lastAttack && now-this.attack>.045;
       if (!this.active.has(p.pitch) || repeated) {
+        if (poly && rms<floor*1.7) continue;
+        if (poly && history) {
+          const bin=Math.round(p.hz*N/this.rate);
+          const power=x=>Math.max(x[bin-1],x[bin],x[bin+1]);
+          if (power(this.power)<power(history)*4) continue;
+        }
         if (this.active.has(p.pitch)) ended.push(p.pitch);
         const uncertain=Math.abs(p.cents)>36 || (!poly && peaks[1]?.score>p.score*.73) || (poly && p.strength<.29);
         notes.push({pitch:p.pitch, uncertain, time: now-this.attack<.13 ? this.attack : now-WINDOW/2/this.rate-dt});
       }
       this.active.set(p.pitch, now);
+    }
+    if (poly) {
+      const frame=this.frames.length===4 ? this.frames.shift() : new Float32Array(N/2);
+      if (rms>floor) frame.set(this.power);
+      else frame.fill(0);
+      this.frames.push(frame);
     }
     if (notes.length) this.lastAttack=this.attack;
     this.previously=candidates.map(p=>p.pitch);

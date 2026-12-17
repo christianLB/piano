@@ -1,21 +1,24 @@
-import { readTakes } from '../../lib/tempo.mjs';
-function RecentTake({hash}) {
-  if (!hash || typeof window==='undefined') return null;
-  try {
-    const take=readTakes(localStorage,hash)[0];
-    return take ? <small className="last-take">Última toma · {take.bpm} BPM · Notas {take.summary.pitch??'—'}% · Ritmo {take.summary.rhythm??'—'}%</small> : null;
-  } catch { return null; }
-}
-import { useEffect, useRef, useState } from 'react';
-import { catalog, fetchScore, hashXml, MAX_XML_BYTES, readSession, scoreCache } from '../../lib/library.mjs';
+import { useEffect, useRef, useState, useMemo } from 'react';
+import { hashXml, MAX_XML_BYTES, readSession, scoreCache } from '../../lib/library.mjs';
+import {accept,collectionsKey,updateCollection,directScore,droppedFiles,describeXml,decodeScore,obtainScore} from '../../lib/repertoire.mjs';
+import catalog from '../../lib/shelf.json';
 import StudioDialog from './StudioDialog';
 import Facsimile from './Facsimile';
+import Shelf from './Shelf';
+import {inspectEdition} from './ScoreCheck';
 
 export default function Library({ onOpen, busy, current, onFailure }) {
   const [expanded, setExpanded] = useState(false);
-  const [query, setQuery] = useState('');
+  const [scope,setScope]=useState('all');
   const [reading, setReading] = useState(null);
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [collections,setCollections]=useState([]);
+  const [results,setResults]=useState(null);
+  const [adding,setAdding]=useState(false);
+  const [link,setLink]=useState('');
+  const [drag,setDrag]=useState(false);
+  const [processing,setProcessing]=useState(false);
+  const active=useRef(false);
+  const stop=useRef(false);
   const [favorites, setFavorites] = useState([]);
   const [cached, setCached] = useState([]);
   const [pending, setPending] = useState('');
@@ -25,25 +28,30 @@ export default function Library({ onOpen, busy, current, onFailure }) {
   const initialized = useRef(false);
   const refresh = async () => setCached(await scoreCache('all'));
 
+  const read=async entry=>{
+    let saved;
+    try {saved=await scoreCache('get',entry.id);} catch {}
+    if(saved?.xml && (!entry.volume||saved.hash===entry.hash))return saved.xml;
+    if(entry.local) throw Error('No se pudo recuperar el archivo guardado.');
+    return obtainScore(entry);
+  };
   const open = async (entry, suppliedXml, collapse = true) => {
     if (opening.current) return;
     opening.current = true;
     setPending(entry.id); setError(''); setNotice('');
     try {
-      let saved;
-      try { saved = await scoreCache('get', entry.id); } catch { /* Allow playback if browser storage is unavailable. */ }
-      const xml = suppliedXml || saved?.xml || await fetchScore(entry);
+      const xml=suppliedXml||await read(entry);
       const hash = await hashXml(xml);
       const item = { ...entry, title: entry.practiceTitle || entry.title, hash, xml, openedAt: Date.now() };
       let session = {};
       try { session = readSession(localStorage, hash); } catch { /* Session recovery is optional. */ }
-      if (!await onOpen(xml, item, session)) return;
+      if (!await onOpen(xml, item, session)) {setExpanded(false);return;}
       try {
         await scoreCache('put', item);
         localStorage.setItem('piano-library:last', item.id);
         await refresh();
       } catch { setNotice('La obra se abrió, pero no pudo guardarse en este navegador. Exportá el cuaderno para conservar tu trabajo.'); }
-      if (collapse) { setExpanded(false); setReading(null); }
+      if (collapse) { setExpanded(false); setReading(null); setScope('all'); setResults(null); }
     } catch (cause) {
       setError(`No pude abrir ${entry.title}. ${cause.message || 'Comprobá la conexión e intentá de nuevo.'}`);
       onFailure?.();
@@ -61,6 +69,10 @@ export default function Library({ onOpen, busy, current, onFailure }) {
         last = localStorage.getItem('piano-library:last');
       } catch { /* Keep library usable when persistence is blocked. */ }
       try { entries = await scoreCache('all'); setCached(entries); } catch { /* Open without cache. */ }
+      try {
+        const lists=JSON.parse(localStorage.getItem(collectionsKey)||'[]');
+        if(Array.isArray(lists)&&lists.every(c=>c?.name&&c?.id&&Array.isArray(c.items)))setCollections(lists);
+      } catch {}
       const entry = catalog.find(item => item.id === last) || entries.find(item => item.id === last) || catalog[0];
       await open(entry, undefined, false);
     })();
@@ -71,48 +83,133 @@ export default function Library({ onOpen, busy, current, onFailure }) {
     try { localStorage.setItem('piano-library:favorites', JSON.stringify(next)); setFavorites(next); }
     catch { setError('No se pudo guardar el favorito. El almacenamiento del navegador está bloqueado o lleno.'); }
   };
-  const upload = async event => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (file.size > MAX_XML_BYTES) { setError('El archivo supera el límite de 5 MB.'); return; }
-    try {
-      const xml = await file.text();
-      const hash = await hashXml(xml);
-      await open({ id: `local-${hash}`, title: file.name.replace(/\.(musicxml|xml)$/i, ''), composer: 'Mi partitura', detail: 'Archivo personal · guardado en este navegador', local: true }, xml);
-    } catch (cause) { setError(cause.message); }
+
+  const items=useMemo(()=>{
+    const saved=new Map(cached.map(e=>[e.id,e]));
+    return [...catalog.map(item=>({...item,cached:saved.has(item.id),openedAt:saved.get(item.id)?.openedAt})),
+      ...cached.filter(item=>item.local)];
+  },[cached]);
+
+  const edit=(id,change)=>{
+    try{
+      const next=updateCollection(collections,id,change);
+      localStorage.setItem(collectionsKey,JSON.stringify(next));setCollections(next);setError('');
+      if(change.remove&&scope===id)setScope('all');
+      return true;
+    } catch(e){setError(e.message);return false;}
   };
-  const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const entries = [...catalog, ...cached.filter(entry => entry.local)]
-    .filter(entry => (!favoritesOnly || favorites.includes(entry.id)) && normalize([entry.title, entry.composer, entry.detail].join(' ')).includes(normalize(query)))
-    .sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)));
+  const disabled=busy||!!pending||processing;
+  function dismiss(){
+    stop.current=true;setExpanded(false);setAdding(false);setReading(null);setDrag(false);setResults(null);setError('');setScope('all');
+  }
+  async function importFiles(input,batch=false) {
+    if(active.current||busy||opening.current)return;
+    const files=Array.from(input);
+    if(!files.length)return;
+    const many=batch||files.length>1;
+    active.current=true;stop.current=false;setProcessing(true);setError('');setNotice('');
+    const known=new Map(cached.filter(e=>e.local).map(e=>[e.hash,e]));
+    const lines=[];
+    if(many){setExpanded(true);setAdding(true);setReading(null);setResults({total:files.length,lines:[]});}
+    try {
+      for(const file of files) {
+        if(stop.current)break;
+        let name=file.webkitRelativePath||file.name;
+        try {
+          if(file.size>MAX_XML_BYTES)throw Error('El archivo supera el límite de 5 MB.');
+          if(!file.direct && !/\.(musicxml|mxl|xml)$/i.test(file.name))throw Error('Formato no admitido.');
+          const source=file.direct?await directScore(file.direct):{data:await file.arrayBuffer(),name:file.name};
+          if(file.direct)name=source.name;
+          const xml=await decodeScore(source.data,source.name);
+          const hash=await hashXml(xml);
+          if(stop.current)break;
+          if(known.has(hash)) {
+            if(!many){setAdding(false);await open(known.get(hash),xml);return;}
+            lines.push({name,kind:'Duplicada',item:known.get(hash)});
+          } else {
+            const analysis=describeXml(xml);
+            const {report,composer,title,keySignature}=analysis.metadata;
+            const entry={id:'local-'+hash,hash,local:true,composer,keySignature,report,
+              title:title==='Partitura importada'?source.name.replace(/\.(musicxml|xml|mxl)$/i,''):title,
+              fileName:source.name,detail:report.measures+' compases · Archivo personal'};
+            if(!many) {setAdding(false);setResults(null);await open(entry,xml);return;}
+            entry.report=await inspectEdition(xml,analysis);
+            if(stop.current)break;
+            await scoreCache('put',{...entry,xml});
+            known.set(hash,entry);
+            lines.push({name,kind:'Importada',item:entry,note:entry.report.warnings.join(' ')});
+          }
+        } catch(e) {
+          if(!many){setError(e.message||'No se pudo leer la partitura.');return;}
+          lines.push({name,kind:'Rechazada',note:e.message||'No se pudo leer la partitura.'});
+        }
+        setResults({total:files.length,lines:[...lines]});
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      if(many){
+        await refresh();
+        if(stop.current) setNotice('Importación interrumpida. Las obras ya guardadas se conservan.');
+      }
+    } catch(e){setError('No se pudo actualizar la biblioteca. Revisá el espacio disponible.');}
+    finally{active.current=false;setProcessing(false);}
+  }
+  function upload(event) {
+    const files=Array.from(event.target.files||[]),folder=event.target.hasAttribute('webkitdirectory');
+    event.target.value='';
+    importFiles(files,folder);
+  }
+  const drop=async event=>{
+    event.preventDefault();setDrag(false);
+    try {await importFiles(await droppedFiles(event.dataTransfer),true);}
+    catch{setError('No se pudo leer la carpeta. Probá seleccionarla con el botón Carpeta.');}
+  };
+  const back=()=>{setResults(null);setAdding(false);setLink('');setError('');};
+  const imports=<div className="import-shortcuts">
+    <label className="library-import">＋ Añadir mi MusicXML<input aria-label="Importar MusicXML en biblioteca" type="file" accept={accept} multiple disabled={disabled} onChange={upload}/></label>
+    <button className="lib-primary" disabled={disabled} onClick={()=>{setAdding(true);setResults(null);setError('');}}>Importar lote</button>
+  </div>;
   return <div className="library-access">
-    <button className="library-trigger" aria-expanded={expanded} onClick={() => setExpanded(true)}><span aria-hidden="true">▤</span> Biblioteca</button>
-    <label className="upload-score" title="Abrir un archivo propio">Abrir MusicXML<input aria-label="Abrir MusicXML" type="file" accept=".xml,.musicxml,text/xml" disabled={busy || !!pending} onChange={upload} /></label>
+    <button className="library-trigger" aria-expanded={expanded} onClick={()=>{setExpanded(true);setError('');}}><span aria-hidden="true">▤</span> Biblioteca</button>
+    <label className="upload-score" title="Abrir uno o varios archivos">Abrir MusicXML<input aria-label="Abrir MusicXML" type="file" multiple accept={accept} disabled={disabled} onChange={upload}/></label>
     {pending && <span className="loading-message" role="status">Abriendo partitura…</span>}
     {!expanded && error && <p role="alert" className="library-message">{error}</p>}
     {!expanded && notice && <p role="status" className="library-message">{notice}</p>}
-    <StudioDialog open={expanded} onClose={() => { setExpanded(false); setReading(null); }} title={reading ? '20 ans' : 'Biblioteca'} wide>
-    {reading ? <><Facsimile entry={reading} onBack={() => setReading(null)} busy={busy || !!pending} onPractice={() => open(reading)} />
-      {error && <p role="alert">{error}</p>}</> : <section className="library" aria-label="Biblioteca de partituras">
-      <label className="library-import">＋ Añadir mi MusicXML<input aria-label="Importar MusicXML en biblioteca" type="file" accept=".xml,.musicxml,text/xml" disabled={busy || !!pending} onChange={upload} /></label>
-      {error && <p role="alert" className="library-error">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      <div className="library-filters"><input type="search" aria-label="Buscar partituras" placeholder="Buscar obra o compositor…" value={query} onChange={event => setQuery(event.target.value)} />
-        <button aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}>★ Favoritos</button>
-        <span>{entries.length} partituras</span></div>
-      <ul className="score-catalog">{entries.map(entry => <li key={entry.id} data-testid={`score-${entry.id}`} className={`${current?.id === entry.id ? 'current-score' : ''} ${entry.pdf ? 'facsimile-card' : ''}`}>
-        <div className="card-top"><span>{entry.composer}</span><button className="favorite" aria-label={`Favorito ${entry.title}`} aria-pressed={favorites.includes(entry.id)} onClick={() => toggleFavorite(entry.id)}>{favorites.includes(entry.id) ? '★' : '☆'}</button></div>
-        <h3>{entry.title}</h3><p>{entry.detail}</p>
-        {expanded && <RecentTake hash={cached.find(item=>item.id===entry.id)?.hash}/>}
-        {entry.pdf ? <div className="edition-links"><button onClick={() => setReading(entry)}>Leer las 13 páginas</button><button disabled={busy || !!pending} onClick={() => open(entry)}>Practicar el inicio</button>
-          <small>Primer sistema interactivo · dos manos</small></div> : <div className="card-bottom"><button disabled={busy || !!pending} onClick={() => open(entry)}>{current?.id === entry.id ? 'Volver a abrir' : 'Abrir partitura'}</button>
-          <span>{cached.some(item => item.id === entry.id) ? '✓ Sin conexión' : entry.local ? 'Personal' : 'Disponible'}</span></div>}
-        {entry.edition && <small className="edition-credit">{entry.credit} · <a href={entry.edition} target="_blank" rel="noreferrer">Noctave · {entry.license} ↗</a></small>}
-        {entry.file && <a href={entry.url} target="_blank" rel="noreferrer">Fuente MusicXML · OSMD ↗</a>}
-      </li>)}</ul>
-      {!entries.length && <p>No hay partituras con ese filtro.</p>}
-      <p className="library-caption">Las obras externas se descargan al abrirlas y conservan los créditos de su edición. Tus archivos y cuadernos se guardan en este navegador, sin sincronización entre dispositivos.</p>
-    </section>}</StudioDialog>
+    <StudioDialog open={expanded} onClose={dismiss} title={reading?'20 ans':adding?'Importar partituras':'Biblioteca'} wide>
+      {expanded && (reading?<Facsimile entry={reading} onBack={()=>setReading(null)} busy={disabled} onPractice={()=>open(reading)}/>:
+      <section className={'library repertoire'+(drag?' dragging':'')} aria-label="Biblioteca de partituras" onDrop={drop} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDrag(false);}}>
+        {error && <p role="alert" className="library-error">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {adding?<div className="batch-add">
+          <button disabled={processing} onClick={back}>‹ Volver a la biblioteca</button>
+          <div className="file-target">
+            <h3>Arrastrá archivos o una carpeta</h3>
+            <p>MusicXML, XML y MXL · Hasta 5 MB por partitura</p>
+            <div className="shelf-actions">
+              <label className="library-import">Elegir archivos<input aria-label="Elegir archivos" type="file" accept={accept} multiple disabled={disabled} onChange={e=>{const files=Array.from(e.target.files);e.target.value='';importFiles(files,true);}}/></label>
+              <label className="library-import">Carpeta<input aria-label="Elegir carpeta" type="file" webkitdirectory="" multiple disabled={disabled} onChange={upload}/></label>
+            </div>
+          </div>
+          <form onSubmit={e=>{e.preventDefault();importFiles([{direct:link,name:'Enlace'}],true);}}>
+            <input type="url" aria-label="Enlace MusicXML" placeholder="https://…/partitura.mxl" required value={link} onChange={e=>setLink(e.target.value)}/>
+            <button disabled={disabled}>Importar enlace</button>
+          </form>
+          <p>Usá un enlace directo que acepte descargas desde otras webs. Los archivos se procesan y guardan en este navegador.</p>
+          {results && <>
+            <div role="status" className="batch-status">
+              <strong>{results.lines.length} / {results.total}</strong>
+              {['Importada','Duplicada','Rechazada'].map(k=><span key={k}>{results.lines.filter(l=>l.kind===k).length} {k.toLowerCase()}s</span>)}
+              {processing?<button onClick={()=>{stop.current=true;}}>Cancelar lote</button>:<button className="lib-primary" onClick={()=>{setScope('mine');back();}}>Ver mis archivos</button>}
+            </div>
+            <progress max={results.total} value={results.lines.length}/>
+            <ul className="import-log">{results.lines.map((line,i)=><li key={i} data-state={line.kind}>
+              <b>{line.kind}</b><div>{line.name}<small>{line.note}</small></div>
+              {line.item&&<button disabled={disabled} onClick={()=>{back();open(line.item);}}>Abrir</button>}
+            </li>)}</ul>
+          </>}
+        </div>:<Shelf items={items} current={current} favorites={favorites} toggleFavorite={toggleFavorite}
+          collections={collections} edit={edit} read={read} open={open} busy={disabled} showBook={setReading}
+          imports={imports} initialScope={scope} onScope={setScope}/>}
+      </section>)}
+    </StudioDialog>
   </div>;
 }

@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { parseMusicXML, sourcePosition, performancePosition } from "../lib/musicxml";
+import { cursorBeat, parseMusicXML, sourcePosition, performancePosition } from "../lib/musicxml";
 import { WebAudioTransport } from "../lib/playback";
 
 import useTempo from '../components/piano/useTempo';
@@ -304,9 +304,7 @@ export default function PlaybackLab() {
       const positions = [];
       const indexed = new Set();
       for (let i = 0; i < 10000 && !cursor.iterator.EndReached; i += 1) {
-        const measureIndex = cursor.iterator.CurrentMeasureIndex;
-        const beat = (timeline.measures[measureIndex]?.startBeat || 0) +
-          cursor.iterator.CurrentRelativeInMeasureTimestamp.RealValue * 4;
+        const beat = cursorBeat(cursor.iterator,timeline.measures);
         const key = beat.toFixed(7);
         if (!indexed.has(key)) {
           indexed.add(key);

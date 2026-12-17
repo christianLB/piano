@@ -41,3 +41,5 @@ public/*.xml
 !public/demo.musicxml
 !public/repeat-tempo.musicxml
 /tests/fixtures/real/
+# Raw input for scripts/pack-repertoire.mjs. Distributed inside public/volumes.
+/public/repertoire/

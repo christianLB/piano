@@ -1,5 +1,8 @@
+import { studyStorage, libraryStore as scoreCache, flush } from '../../lib/workspace.mjs';
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { hashXml, MAX_XML_BYTES, readSession, scoreCache } from '../../lib/library.mjs';
+import { hashXml, MAX_XML_BYTES, readSession } from '../../lib/library.mjs';
+import dynamic from 'next/dynamic';
+const Backup = dynamic(()=>import('./Backup'),{ssr:false,loading:()=> <p role="status">Abriendo respaldo…</p>});
 import {accept,collectionsKey,updateCollection,directScore,droppedFiles,describeXml,decodeScore,obtainScore} from '../../lib/repertoire.mjs';
 import catalog from '../../lib/shelf.json';
 import StudioDialog from './StudioDialog';
@@ -7,7 +10,9 @@ import Facsimile from './Facsimile';
 import Shelf from './Shelf';
 import {inspectEdition} from './ScoreCheck';
 
-export default function Library({ onOpen, busy, current, onFailure }) {
+export default function Library({ onOpen, busy, current, onFailure, beforeBackup, switched }) {
+  const [backup,setBackup]=useState(false);
+  const [locked,setLocked]=useState(false);
   const [expanded, setExpanded] = useState(false);
   const [scope,setScope]=useState('all');
   const [reading, setReading] = useState(null);
@@ -24,6 +29,7 @@ export default function Library({ onOpen, busy, current, onFailure }) {
   const [pending, setPending] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [success,setSuccess]=useState(switched);
   const opening = useRef(false);
   const initialized = useRef(false);
   const refresh = async () => setCached(await scoreCache('all'));
@@ -35,7 +41,7 @@ export default function Library({ onOpen, busy, current, onFailure }) {
     if(entry.local) throw Error('No se pudo recuperar el archivo guardado.');
     return obtainScore(entry);
   };
-  const open = async (entry, suppliedXml, collapse = true) => {
+  const open = async (entry, suppliedXml, collapse = true, remember = true) => {
     if (opening.current) return;
     opening.current = true;
     setPending(entry.id); setError(''); setNotice('');
@@ -44,11 +50,12 @@ export default function Library({ onOpen, busy, current, onFailure }) {
       const hash = await hashXml(xml);
       const item = { ...entry, title: entry.practiceTitle || entry.title, hash, xml, openedAt: Date.now() };
       let session = {};
-      try { session = readSession(localStorage, hash); } catch { /* Session recovery is optional. */ }
+      try { session = readSession(studyStorage, hash); } catch { /* Session recovery is optional. */ }
       if (!await onOpen(xml, item, session)) {setExpanded(false);return;}
       try {
         await scoreCache('put', item);
-        localStorage.setItem('piano-library:last', item.id);
+        if(remember)studyStorage.setItem('piano-library:last', item.id);
+        await flush();
         await refresh();
       } catch { setNotice('La obra se abrió, pero no pudo guardarse en este navegador. Exportá el cuaderno para conservar tu trabajo.'); }
       if (collapse) { setExpanded(false); setReading(null); setScope('all'); setResults(null); }
@@ -64,42 +71,47 @@ export default function Library({ onOpen, busy, current, onFailure }) {
     (async () => {
       let entries = [], last;
       try {
-        const stored = JSON.parse(localStorage.getItem('piano-library:favorites') || '[]');
+        const stored = JSON.parse(studyStorage.getItem('piano-library:favorites') || '[]');
         setFavorites(Array.isArray(stored) ? stored.filter(id => typeof id === 'string') : []);
-        last = localStorage.getItem('piano-library:last');
+        last = studyStorage.getItem('piano-library:last');
       } catch { /* Keep library usable when persistence is blocked. */ }
       try { entries = await scoreCache('all'); setCached(entries); } catch { /* Open without cache. */ }
       try {
-        const lists=JSON.parse(localStorage.getItem(collectionsKey)||'[]');
+        const lists=JSON.parse(studyStorage.getItem(collectionsKey)||'[]');
         if(Array.isArray(lists)&&lists.every(c=>c?.name&&c?.id&&Array.isArray(c.items)))setCollections(lists);
       } catch {}
       const entry = catalog.find(item => item.id === last) || entries.find(item => item.id === last) || catalog[0];
-      await open(entry, undefined, false);
+      // A reference in an imported backup is not consent to contact a third party.
+      const needsDownload=entry.file && !entries.some(s=>s.id===entry.id&&s.xml);
+      await open(needsDownload?catalog[0]:entry, undefined, false, !needsDownload);
+      if(needsDownload)setNotice('Abrí '+entry.title+' en la biblioteca para descargar la edición que falta.');
     })();
   }, []);
 
   const toggleFavorite = id => {
     const next = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
-    try { localStorage.setItem('piano-library:favorites', JSON.stringify(next)); setFavorites(next); }
+    try { studyStorage.setItem('piano-library:favorites', JSON.stringify(next)); setFavorites(next); }
     catch { setError('No se pudo guardar el favorito. El almacenamiento del navegador está bloqueado o lleno.'); }
   };
 
   const items=useMemo(()=>{
     const saved=new Map(cached.map(e=>[e.id,e]));
-    return [...catalog.map(item=>({...item,cached:saved.has(item.id),openedAt:saved.get(item.id)?.openedAt})),
+    return [...catalog.map(item=>({...item,cached:!!saved.get(item.id)?.xml,openedAt:saved.get(item.id)?.openedAt})),
       ...cached.filter(item=>item.local)];
   },[cached]);
 
   const edit=(id,change)=>{
     try{
       const next=updateCollection(collections,id,change);
-      localStorage.setItem(collectionsKey,JSON.stringify(next));setCollections(next);setError('');
+      studyStorage.setItem(collectionsKey,JSON.stringify(next));setCollections(next);setError('');
       if(change.remove&&scope===id)setScope('all');
       return true;
     } catch(e){setError(e.message);return false;}
   };
   const disabled=busy||!!pending||processing;
   function dismiss(){
+    if(locked)return;
+    setBackup(false);
     stop.current=true;setExpanded(false);setAdding(false);setReading(null);setDrag(false);setResults(null);setError('');setScope('all');
   }
   async function importFiles(input,batch=false) {
@@ -166,6 +178,7 @@ export default function Library({ onOpen, busy, current, onFailure }) {
   const back=()=>{setResults(null);setAdding(false);setLink('');setError('');};
   const imports=<div className="import-shortcuts">
     <label className="library-import">＋ Añadir mi MusicXML<input aria-label="Importar MusicXML en biblioteca" type="file" accept={accept} multiple disabled={disabled} onChange={upload}/></label>
+    <button className="backup-trigger" disabled={disabled} onClick={()=>{beforeBackup();setBackup(true);}}>Respaldo</button>
     <button className="lib-primary" disabled={disabled} onClick={()=>{setAdding(true);setResults(null);setError('');}}>Importar lote</button>
   </div>;
   return <div className="library-access">
@@ -173,9 +186,10 @@ export default function Library({ onOpen, busy, current, onFailure }) {
     <label className="upload-score" title="Abrir uno o varios archivos">Abrir MusicXML<input aria-label="Abrir MusicXML" type="file" multiple accept={accept} disabled={disabled} onChange={upload}/></label>
     {pending && <span className="loading-message" role="status">Abriendo partitura…</span>}
     {!expanded && error && <p role="alert" className="library-message">{error}</p>}
+    {success && <div className="backup-success" role="status">Espacio de estudio activado. <button onClick={()=>setSuccess(false)}>Entendido</button></div>}
     {!expanded && notice && <p role="status" className="library-message">{notice}</p>}
-    <StudioDialog open={expanded} onClose={dismiss} title={reading?'20 ans':adding?'Importar partituras':'Biblioteca'} wide>
-      {expanded && (reading?<Facsimile entry={reading} onBack={()=>setReading(null)} busy={disabled} onPractice={()=>open(reading)}/>:
+    <StudioDialog open={expanded} onClose={dismiss} title={backup?'Respaldo y restauración':reading?'20 ans':adding?'Importar partituras':'Biblioteca'} wide>
+      {expanded && (backup?<Backup current={current} setLocked={setLocked} back={()=>setBackup(false)}/>:reading?<Facsimile entry={reading} onBack={()=>setReading(null)} busy={disabled} onPractice={()=>open(reading)}/>:
       <section className={'library repertoire'+(drag?' dragging':'')} aria-label="Biblioteca de partituras" onDrop={drop} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDrag(false);}}>
         {error && <p role="alert" className="library-error">{error}</p>}
         {notice && <p role="status">{notice}</p>}

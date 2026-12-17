@@ -1,3 +1,4 @@
+import { studyStorage, flush } from '../../lib/workspace.mjs';
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { scoreTargets } from "../../lib/osmd-practice";
@@ -77,7 +78,7 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
     setKey("");
     storageKey(xml).then(value => {
       if (cancelled) return;
-      setRecords(readAnnotations(localStorage, value, targets.current));
+      setRecords(readAnnotations(studyStorage, value, targets.current));
       setKey(value);
     }).catch(() => setError("No se pudo abrir el almacenamiento local."));
     const observer = new MutationObserver(indexScore);
@@ -140,7 +141,7 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
 
   useEffect(() => {
     const refresh = event => {
-      if (event.key === key) setRecords(readAnnotations(localStorage, key, targets.current));
+      if (event.key === key) setRecords(readAnnotations(studyStorage, key, targets.current));
     };
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
@@ -149,16 +150,20 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
   const save = async next => {
     const removed = new Set(records.filter(record => !next.some(item => item.id === record.id)).map(record => record.id));
     const changed = next.filter(record => records.find(item => item.id === record.id) !== record);
-    const commit = () => {
-      const latest = readAnnotations(localStorage, key, targets.current).filter(record => !removed.has(record.id));
+    const commit = async () => {
+      // Preserve old destinations the current renderer cannot resolve.
+      const all = JSON.parse(studyStorage.getItem(key) || '[]');
+      if(!Array.isArray(all) || new Set(all.map(r=>r.id)).size!==all.length) throw Error('Cuaderno ilegible');
+      const latest = all.filter(record => !removed.has(record.id));
       const merged = [...new Map([...latest, ...changed].map(record => [record.id, record])).values()];
-      localStorage.setItem(key, JSON.stringify(merged));
-      setRecords(merged);
+      studyStorage.setItem(key, JSON.stringify(merged));
+      await flush();
+      setRecords(readAnnotations(studyStorage,key,targets.current));
       setError("");
     };
     try {
-      if (navigator.locks) await navigator.locks.request(key, commit);
-      else commit();
+      if (!studyStorage.durable && navigator.locks) await navigator.locks.request(key, commit);
+      else await commit();
       return true;
     } catch {
       setError("No se pudo guardar. El almacenamiento del navegador está lleno o bloqueado.");
@@ -181,7 +186,7 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
       if (file.size > 2 * 1024 * 1024) throw new Error('El cuaderno supera el límite de 2 MB.');
       const imported = parseNotebookBackup(await file.text(), key, targets.current);
       // Merge new IDs only. Existing local work wins on conflict, and importing twice is harmless.
-      const latest = readAnnotations(localStorage, key, targets.current);
+      const latest = readAnnotations(studyStorage, key, targets.current);
       const next = [...latest, ...imported.filter(record => !latest.some(item => item.id === record.id))];
       if (await save(next)) setNotice(`Cuaderno importado. ${next.length - latest.length} entradas añadidas; las existentes se conservaron.`);
     } catch (cause) { setError(cause.message); }
@@ -295,9 +300,9 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
     const items = ordered(selection);
     if (!items.length || !key) return;
     const first = items[0], last = items[items.length - 1];
-    const saved = await save([...records, { id: crypto.randomUUID(), kind, label: label.trim() || (kind === "marker" ? "Marcador" : "Región") + " " + (records.length + 1),
+    onNotebook?.();
+    await save([...records, { id: crypto.randomUUID(), kind, label: label.trim() || (kind === "marker" ? "Marcador" : "Región") + " " + (records.length + 1),
       start: first.id, end: last.id }]);
-    if (saved) onNotebook?.();
     setLabel("");
     setMenu(null);
   };

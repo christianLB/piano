@@ -1,3 +1,4 @@
+const {persisted}=require('./study-storage.cjs');
 const {test,expect}=require('@playwright/test');
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const ready=async page=>{
@@ -25,7 +26,7 @@ test('timed take advances through omissions, saves, replays and reopens a bar',a
   await expect(page.locator('[data-timing]').first()).toBeAttached();
   await expect(page.getByRole('dialog',{name:'Tu interpretación'})).toBeVisible();
   await expect(page.locator('.take-stats')).toContainText('Ritmo');
-  const attempt=await page.evaluate(()=>JSON.parse(localStorage[Object.keys(localStorage).find(k=>k.startsWith('piano-tempo:'))])[0]);
+  const attempt=JSON.parse(Object.values(await persisted(page,'piano-tempo:'))[0])[0];
   expect(attempt.played.map(n=>n.pitch)).toEqual([60,61]);
   expect(attempt.summary.missed).toBeGreaterThan(0);
   expect(attempt.summary.wrong).toBeGreaterThan(0);
@@ -160,7 +161,7 @@ test('timed mic input uses the same clock, stops the stream and stores no audio'
   await expect(page.locator('.tempo-bar b')).toContainText('Do4');
   await expect(page.getByRole('dialog',{name:'Tu interpretación'})).toBeVisible();
   expect(await page.evaluate(()=>window.track.readyState)).toBe('ended');
-  const attempt=await page.evaluate(()=>JSON.parse(localStorage[Object.keys(localStorage).find(k=>k.startsWith('piano-tempo:'))])[0]);
+  const attempt=JSON.parse(Object.values(await persisted(page,'piano-tempo:'))[0])[0];
   expect(attempt.source).toBe('mic');
   expect(attempt.played.map(n=>n.pitch)).toEqual([60]);
   expect(attempt.audio).toBeUndefined();

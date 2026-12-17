@@ -4,7 +4,7 @@ import {scoreTargets} from '../../lib/osmd-practice';
 import {describeXml} from '../../lib/repertoire.mjs';
 
 // A separate surface keeps import failures and preview layout away from the live atril.
-export async function inspectEdition(xml,analysis,host) {
+export async function inspectEdition(xml,analysis,host,onTargets) {
   const {OpenSheetMusicDisplay}=await import('opensheetmusicdisplay');
   const box=host || document.createElement('div');
   if(!host) {
@@ -18,6 +18,7 @@ export async function inspectEdition(xml,analysis,host) {
     if(broken) throw Error('El lector no pudo representar todos los símbolos de esta edición.');
     osmd.render();
     const targets=scoreTargets(osmd);
+    onTargets?.(targets);
     const locations=new Set([...targets.values()].filter(n=>n.kind==='nota').map(n=>n.elements[0]?.dataset.noteLocation).filter(Boolean));
     if(!locations.size) throw Error('No se pudieron localizar las notas en el pentagrama.');
     const cursor=osmd.cursor;

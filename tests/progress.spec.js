@@ -1,3 +1,4 @@
+const {persisted}=require('./study-storage.cjs');
 const { test, expect } = require('@playwright/test');
 const ready = async page => {
   await page.goto('/');
@@ -13,8 +14,9 @@ test('reload restores a partial chord, retains the notebook and keeps summaries 
   await page.getByRole('button', { name: 'Crear marcador', exact: true }).click();
   await expect(page.getByRole('button', { name: '◆ Conservar entrada', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar cuaderno' }).click();
-  const notebook = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('piano-practice:'))));
+  const notebook = await persisted(page,'piano-practice:');
   await page.getByRole('button', { name: 'Mano derecha', exact: true }).click();
+  expect(Object.keys(notebook)).toHaveLength(1);
   await practice(page).click();
   await page.keyboard.press('w');
   await page.keyboard.press('a');
@@ -43,7 +45,7 @@ test('reload restores a partial chord, retains the notebook and keeps summaries 
   await attempt.getByRole('button', { name: 'Repasar compás 1', exact: true }).click();
   await expect(status(page)).toContainText('0 /');
   await expect(page.locator('.region-strip')).toContainText('Compás 1');
-  expect(await page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('piano-practice:'))))).toEqual(notebook);
+  expect(await persisted(page,'piano-practice:')).toEqual(notebook);
 });
 
 test('folding the keyboard preserves input, octave shortcuts and cursor clipping', async ({ page }) => {
@@ -96,7 +98,8 @@ test('completed region survives reload, repeats independently and preserves whol
   await expect(page.getByLabel('Intentos de práctica').locator(':scope > li')).toHaveCount(2);
 });
 
-test('blocked storage reports the failure while practice remains usable', async ({ page }) => {
+test('blocked legacy storage reports the failure while practice remains usable', async ({ page }) => {
+  await page.addInitScript(()=>localStorage.setItem('piano-library:last','demo'));
   await ready(page);
   await page.evaluate(() => {
     const set = Storage.prototype.setItem;

@@ -1,0 +1,45 @@
+.study-loading {padding:2rem;color:#25564b;background:#f6f7f1;min-height:100dvh}
+.backup-success {position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);z-index:90;background:#fff;border:1px solid #a6c5b7;padding:12px 16px;border-radius:12px;box-shadow:0 6px 26px #162c2830;color:#173d35;max-width:95vw;width:max-content}
+.library-access .backup {max-width:1030px;margin:0 auto;font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+.backup-toolbar,.backup-confirm,.backup-banner,.backup-detail>div,.backup-download {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.backup-toolbar {padding:16px 0;color:#416259;font-size:.875rem}
+.backup .backup-banner {background:#164f42;color:#fff;padding:26px 30px;border-radius:15px;margin-bottom:16px}
+.backup .backup-banner div {max-width:640px;flex:1 1 270px}
+.backup h3 {font:600 1.45rem/1.22 Georgia,serif;color:#16483a;margin:0 0 10px}
+.backup .backup-banner h3 {color:white;font-size:clamp(1.6rem,3vw,2.1rem)}
+.backup .backup-banner p {color:#ebf3ee}
+.backup .backup-banner small {color:#d7e8e0;font-size:.88rem}
+.piano-studio .backup button,.piano-studio .backup-import {font-size:.94rem;min-height:42px;padding:8px 16px;font-weight:600;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.piano-studio .backup .backup-banner button {background:#dceebd;border-color:#dceebd;color:#143f33;padding:12px 20px}
+.piano-studio .backup .backup-banner button:hover {background:#f3ffda}
+.backup p {margin:8px 0 14px}
+.backup-grid {display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
+.backup-grid>*,.backup fieldset {min-width:0}
+.backup article,.backup-download {border:1px solid #d6e0d6;background:#fffefb;border-radius:14px;padding:22px;margin-bottom:14px}
+.backup-download {background:#e2efe2}
+.backup-download small,.backup-detail small {width:100%;font-size:.86rem}
+.backup-download p {margin:0;flex:1 1 240px}
+.backup-counts {display:grid;grid-template-columns:1fr 1fr;column-gap:22px;font-size:.91rem;margin:14px 0}
+.backup-counts div {display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e1e9df;padding:8px 0;gap:12px}
+.backup-counts dd {font:600 1.12rem/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#174e40}
+.backup-detail summary {cursor:pointer;font-weight:600;color:#226451}
+.backup-detail>div {gap:3px;padding:10px 0;border-bottom:1px solid #e1e9df;font-size:.93rem}
+.backup .backup-option {display:flex;gap:10px;align-items:center;font-size:.93rem;line-height:1.4;margin:16px 0;white-space:normal}
+.backup .backup-option input,.backup fieldset input {accent-color:#164f42;flex:none;width:17px;height:17px}
+.backup .backup-import {display:inline-flex;align-items:center;border:1px solid #236253;color:#174e40;border-radius:9px;cursor:pointer;position:relative}
+.backup-import input {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.backup-import:focus-within {outline:3px solid #156a62;outline-offset:3px}
+.backup .backup-foot {font-size:.9rem;max-width:850px}
+.backup-warning {padding:14px 18px;background:#fff1d9;border:1px solid #e5ca9b;color:#714419;border-radius:10px;margin-bottom:16px}
+.backup-working {display:grid;gap:12px;align-items:center;text-align:center;padding:50px 0}
+.backup-working progress {width:min(360px,100%);margin:auto;accent-color:#246352}
+.backup-totals {font-size:1.12rem;font-weight:600}
+.backup fieldset {display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #c9d8d1;margin-top:24px;padding-top:10px}
+.backup legend {padding-right:10px;font-weight:600}
+.backup fieldset label {min-width:0;display:block;padding:12px;border:1px solid #d6e0d6;border-radius:10px;cursor:pointer}
+.backup fieldset label:has(input:checked) {background:#edf5ed;border-color:#40816b}
+.backup fieldset input {margin-right:8px;vertical-align:middle}
+.backup pre {font-size:.87rem;white-space:pre-wrap;max-height:160px;overflow:auto;margin-top:8px}
+.backup-confirm {background:#f6f7f1;position:sticky;bottom:-1px;padding:12px 0;border-top:1px solid #ccdcd0}
+@media (max-width:760px){.backup-grid,.backup fieldset{grid-template-columns:1fr}.backup-grid{gap:0}.backup article,.backup .backup-banner{padding:16px}.backup-counts{column-gap:14px}.backup-detail summary{font-size:.93rem}.backup .backup-confirm button{width:100%}}
+@media(max-width:600px){.import-shortcuts .backup-trigger{flex:1 1 100%;order:3}.backup .backup-toolbar button{min-height:32px}.backup-counts div{align-items:start;gap:5px;flex-direction:column}.backup-counts dt{font-size:.875rem}}

@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { parseMusicXML, sourcePosition, performancePosition } from "../lib/musicxml";
 import { WebAudioTransport } from "../lib/playback";
 
+import useTempo from '../components/piano/useTempo';
+import { TempoBar, TempoDialog } from '../components/piano/Tempo';
 import Practice from "../components/piano/Practice";
 import Library from "../components/piano/Library";
 import { audibleNotes, channelId, sessionKey } from "../lib/library.mjs";
@@ -90,7 +92,8 @@ export default function PlaybackLab() {
       setProgressError('');
     } catch { setProgressError('No se pudo guardar el progreso. El almacenamiento está lleno, bloqueado o contiene datos que no se pudieron leer. Los datos anteriores se conservan.'); }
   };
-  const finishPractice = (status = 'paused') => {
+  const finishPractice = (status = 'paused', keepInput = false) => {
+    tempo.stop(keepInput);
     storePractice(sessionRef.current, status);
     sessionRef.current = null; setSession(null);
   };
@@ -105,8 +108,8 @@ export default function PlaybackLab() {
       setPosition(group.notes[0].sourceBeat);
     }
   };
-  const launchPractice = (context, record = null) => {
-    finishPractice();
+  const launchPractice = (context, record = null, microphone = false) => {
+    finishPractice('paused',microphone);
     pause();
     pausedAt.current = null;
     setSilent(false);
@@ -116,7 +119,7 @@ export default function PlaybackLab() {
     const start = context.region?.start ?? 0;
     const groups = practiceGroups(practiceTimeline, score.staffChannels, context.mapping,
       context.mode, start, context.region?.end ?? practiceTimeline.totalBeats);
-    if (!groups.length) { setProgressError('Este pasaje no tiene ataques para la mano elegida. Probá otra mano o región.'); return; }
+    if (!groups.length) { tempo.disconnect(); setProgressError('Este pasaje no tiene ataques para la mano elegida. Probá otra mano o región.'); return; }
     const next = record ? restorePractice(groups, record) : startPractice(groups);
     if (!next) { setProgressError('Ese intento no coincide con el pasaje actual. Podés repetirlo desde el principio; su resumen se conserva.'); return; }
     practiceContext.current = { hash: currentEntry.hash, context };
@@ -124,7 +127,7 @@ export default function PlaybackLab() {
     setHands(previous => ({ ...previous, mode: context.mode, mapping: context.mapping }));
     setChannel('all');
     practiceEpoch.current += 1;
-    setKeyboardOpen(true); setKeyboardFolded(false); setProgressOpen(false);
+    setKeyboardOpen(!microphone); setKeyboardFolded(false); setProgressOpen(false);
     updatePractice(next);
   };
   // Keep the completed attempt visible briefly, then start a fresh record.
@@ -133,7 +136,7 @@ export default function PlaybackLab() {
     const context = practiceContext.current.context;
     const timer = setTimeout(() => {
       const next = nextRound(practiceSummary(session), streak, bpm, options.expand, score.measures, region);
-      launchPractice({ ...context, region: next.region });
+      launchPractice({ ...context, region: next.region }, null, !!tempo.mic);
       if (options.adaptive) setBpm(next.bpm);
       setStreak(next.streak);
     }, 1100);
@@ -143,15 +146,46 @@ export default function PlaybackLab() {
   const beginPractice = () => launchPractice({ mode: hands.mode, mapping: hands.mapping, region });
   const restartPractice = () => {
     const context = practiceContext.current.context;
-    finishPractice('ended');
-    launchPractice(context);
+    finishPractice('ended',!!tempo.mic);
+    launchPractice(context,null,!!tempo.mic);
   };
   const receiveNote = event => {
-    if (sessionRef.current) updatePractice(practiceInput(sessionRef.current, event));
+    if (tempo.live) return tempo.input(event);
+    if (event.uncertain || (tempo.mic && event.source!=='mic')) return;
+    if (sessionRef.current) {
+      const next=practiceInput(sessionRef.current,event);
+      updatePractice(next);
+      if (event.source==='mic' && next.index===next.groups.length && !(region && (options.adaptive||options.expand))) tempo.disconnect();
+    }
   };
   const [follow, setFollow] = useState(true);
   const [hands, setHands] = useState(() => restoreHands([], null));
-  const pendingPitches = session?.groups[session.index]?.notes.filter(note => !session.accepted.includes(note.pitch)).map(note => note.pitch) || [];
+  const [digits,setDigits] = useState({});
+  const context = { mode:hands.mode,mapping:hands.mapping,region };
+  const tempo = useTempo({
+    score,hash:currentEntry?.hash,context,bpm,setBpm,container:containerRef.current,fail:setProgressError,
+    prepare:(ctx,speed,clear,keys)=>{
+      finishPractice('paused',true); pause(); pausedAt.current=null; setSilent(false);
+      setChannel('all'); setRegion(ctx.region); setBpm(speed);
+      setHands(old=>({...old,mode:ctx.mode,mapping:ctx.mapping}));
+      practiceEpoch.current++;
+      setKeyboardOpen(keys); setKeyboardFolded(false);
+      if (clear) setFocus(true);
+      return ()=>{setFocus(focus);setKeyboardOpen(keyboardOpen);setKeyboardFolded(keyboardFolded);};
+    },
+    move:(beat,source)=>{
+      performanceBeat.current=beat; setPosition(source.beat); setPass(source.pass); syncCursor(source.beat);
+    },
+  });
+  tempo.receive.current=receiveNote;
+  const setupTempo=()=>{
+    if (!score || loading || starting || tempo.live) return;
+    finishPractice(); pause(); setProgressOpen(false); tempo.setPanel('setup');
+  };
+  const attempts = useMemo(()=>[...progress,...tempo.takes],[progress,tempo.takes]);
+  const activeGroup=tempo.live?.group || session?.groups[session.index];
+  const hints=Object.fromEntries((activeGroup?.notes || []).map(n=>[n.pitch,digits[n.locations[0]]]));
+  const pendingPitches = tempo.live ? tempo.live.group.notes.map(n=>n.pitch) : session?.groups[session.index]?.notes.filter(note => !session.accepted.includes(note.pitch)).map(note => note.pitch) || [];
   const resumable = progress.find(item => item.status === 'paused'
     && scopeKey(item.context) === scopeKey({ mode: hands.mode, mapping: hands.mapping, region }));
   const staffHands = useMemo(() => handByStaff(score?.staffChannels || [], hands.mapping), [score, hands.mapping]);
@@ -194,7 +228,7 @@ export default function PlaybackLab() {
   useEffect(() => {
     if (loading || !currentEntry) return;
     sessionSnapshot.current = { hash: currentEntry.hash, data: { position, bpm, zoom, channel, region, loop, hands, performanceBeat: performanceBeat.current } };
-    if (!playing) persistSession();
+    if (!playing && !tempo.live) persistSession();
   }, [position, bpm, zoom, channel, region, loop, hands, currentEntry, loading, playing]);
   useEffect(() => {
     const timer = setInterval(persistSession, 1000);
@@ -440,7 +474,7 @@ export default function PlaybackLab() {
   };
   const exportProgress = () => {
     const blob = new Blob([JSON.stringify({ format: 'piano-progress', version: 1, scoreHash: currentEntry.hash,
-      title: currentEntry.title, attempts: progress }, null, 2)], { type: 'application/json' });
+      title: currentEntry.title, attempts: progress, timed: tempo.takes }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
     link.href = url; link.download = 'progreso-piano.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -471,6 +505,12 @@ export default function PlaybackLab() {
   }, [score]);
   useEffect(() => {
     const keyboard = event => {
+      if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('dialog[open]') &&
+        !event.target.closest?.('input, textarea, select, [contenteditable]')) {
+        if (tempo.live && [tempo.settings.stopKey,'escape'].includes(event.key.toLowerCase())) { tempo.stop(); return; }
+        if (!tempo.live && event.key.toLowerCase()===tempo.settings.shortcut) { setupTempo(); return; }
+      }
+      if (tempo.live) return;
       if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setFocus(false);
       if (event.key !== ' ' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') || event.target.isContentEditable || ['INPUT','TEXTAREA','SELECT','BUTTON','SUMMARY'].includes(event.target.tagName)) return;
       event.preventDefault(); if (playing) pause(); else play();
@@ -480,12 +520,12 @@ export default function PlaybackLab() {
   });
 
   return (
-    <div className={`piano-studio ${focus ? 'is-focus' : ''} ${session ? 'is-practicing' : ''}`}>
+    <div className={`piano-studio ${focus ? 'is-focus' : ''} ${session || tempo.live ? 'is-practicing' : ''} ${tempo.live ? 'timed-live' : ''}`}>
       <Head><title>{`${currentEntry?.title || 'Piano'} · Playback Lab`}</title><meta name="description" content="Un espacio de práctica centrado en tu partitura." /></Head>
       <main className="studio-shell">
         <header className="appbar">
           <a className="studio-brand" href="/" aria-label="Piano Playback Lab"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 30V8h4v11h3v11zm10 0V19h2V5h5v14h2v11zm12 0V19h3V2h5v28z" /></svg><span>piano</span></a>
-          <Library onOpen={loadScore} busy={starting} current={currentEntry} onFailure={() => setLoading(false)} />
+          <Library onOpen={loadScore} busy={starting || !!tempo.live} current={currentEntry} onFailure={() => setLoading(false)} />
           <div className="work-title"><h1>{currentEntry?.title || 'Preparando tu partitura'}</h1><p>{currentEntry?.composer || 'Tu espacio de práctica'}</p></div>
           <div className="app-actions">
             <button aria-label="Pasaje" className="passage-toggle" disabled={!score} aria-pressed={panelOpen && !notebookOpen && !focus}
@@ -515,21 +555,23 @@ export default function PlaybackLab() {
         {error && <p role="alert" className="studio-error">{error}</p>}
         {sessionError && <p role="alert" className="studio-error">{sessionError}</p>}
         {progressError && <p role="alert" className="studio-error">{progressError}</p>}
-        {score && !loading && <Practice notebook={notebookRef.current} osmd={osmdRef.current} container={containerRef.current} xml={sourceXml}
+        {score && !loading && <Practice onFingers={setDigits} notebook={notebookRef.current} osmd={osmdRef.current} container={containerRef.current} xml={sourceXml}
           measures={score.measures} staffHands={staffHands} activeHand={hands.mode} dimHands={hands.dim} soundingMarks={soundingMarks}
           onNotebook={() => toggleNotebook(true)} onNavigate={navigate}
           onRegion={selectRegion} study={{ panel: passageRef.current, map: mapRef.current, region, current: currentMeasure,
-            bpm, progress, options, hands: Object.values(hands.mapping), onHand: chooseHand, busy: playing || starting || !!session, onClear: clearRegion,
+            bpm, progress:attempts, options, hands: Object.values(hands.mapping), onHand: chooseHand, busy: playing || starting || !!session || !!tempo.live, onClear: clearRegion,
             setOptions: updater => { pausedAt.current = null; setSilent(false); setOptions(updater); },
             onClose: () => setPanelOpen(false),
             onReview: index => launchPractice({ mode: hands.mode, mapping: hands.mapping, region: passage(score.measures, index, index) }) }} />}
         </div>
         {session && <PracticeFeedback session={session} container={containerRef.current} zoom={zoom} follow={follow} />}
-        {region && <div className="region-strip"><span>{region.label || 'Región preparada'} · {region.start}–{region.end} pulsos</span>
+        {tempo.live?.ghost && <PracticeFeedback session={{wrong:tempo.live.ghost, groups:[], correct:[], accepted:[]}} container={containerRef.current} zoom={zoom} follow={false}/>}
+        {region && !tempo.live && <div className="region-strip"><span>{region.label || 'Región preparada'} · {region.start}–{region.end} pulsos</span>
           <label className="check-line"><input type="checkbox" checked={loop} disabled={playing} onChange={event => setLoop(event.target.checked)} /> Repetir en bucle</label>
           <button onClick={clearRegion}>Salir de región</button></div>}
 
         <div className="workbench">
+          {!!tempo.live?.count && <div className="count-over" aria-label="Cuenta de entrada">{tempo.live.count}</div>}
           <div className="score-viewport" ref={viewportRef} aria-label="Área de lectura">
             <section className="score-paper" aria-label="Atril">
               <div className="paper-heading"><span>{currentEntry?.title || 'Tu próxima sesión empieza aquí'}</span><span>{currentEntry?.composer}</span></div>
@@ -549,9 +591,11 @@ export default function PlaybackLab() {
         <div ref={mapRef} hidden={focus || !score} className="map-host" />
         <footer className="transport-dock" aria-label="Reproducción">
           <div className="playback-progress"><span style={{width:score ? `${100 * position / score.totalBeats}%` : '0%'}} /></div>
+          {tempo.live && <TempoBar t={tempo} measure={currentMeasure} folded={keyboardFolded} unfold={()=>setKeyboardFolded(false)}/>}
           {session && <div className="pace-status">
             <div role="status" aria-label="Estado de práctica">
               <strong>{session.index >= session.groups.length ? 'Pasaje terminado' : 'A mi ritmo'}</strong>
+              {tempo.mic && <span>● Micrófono · {tempo.mic.peaks.map(p=>pitchName(p.pitch)).join(' ')}</span>}
               <span>{session.index} / {session.groups.length} posiciones · {session.skipped} omitidas</span>
               {session.groups[session.index] && <span>
                 Esperado: {[...new Set(session.groups[session.index].notes.filter(note => !session.accepted.includes(note.pitch)).map(note => pitchName(note.pitch)))].join(' · ')}
@@ -564,11 +608,11 @@ export default function PlaybackLab() {
             <button onClick={() => finishPractice('ended')}>Terminar práctica</button>
             {session.index >= session.groups.length && <button onClick={() => setProgressOpen(true)}>Ver resumen</button>}
           </div>}
-          {!session && resumable && <div className="resume-practice"><span>Práctica guardada · {resumable.index} / {resumable.summary.total} posiciones</span>
+          {!session && !tempo.live && resumable && <div className="resume-practice"><span>Práctica guardada · {resumable.index} / {resumable.summary.total} posiciones</span>
             <button onClick={() => launchPractice(resumable.context, resumable)}>Retomar práctica</button></div>}
-          {keyboardOpen && <VirtualKeyboard key={practiceEpoch.current} onNote={receiveNote} pendingPitches={pendingPitches}
-            folded={keyboardFolded} practicing={!!session} onClose={() => { if (session) setKeyboardFolded(true); else setKeyboardOpen(false); }} />}
-          <div className="transport-main">
+          {keyboardOpen && <VirtualKeyboard hints={hints} key={practiceEpoch.current} onNote={receiveNote} pendingPitches={pendingPitches}
+            folded={keyboardFolded} practicing={!!session} onClose={() => { if (session || tempo.live) setKeyboardFolded(true); else setKeyboardOpen(false); }} />}
+          {!tempo.live && <><div className="transport-main">
             {playing && region && options.echo && <strong className="echo-state">{silent ? 'Tu turno' : 'Guía'}</strong>}
             <div className="play-controls"><button className="play-button" onClick={playing ? pause : play} disabled={!score || loading || starting}>{playing ? 'Pausar' : '▶ Reproducir'}</button>
               <button className="stop-button" onClick={stop} disabled={!score} title="Volver al inicio">Detener</button></div>
@@ -586,15 +630,18 @@ export default function PlaybackLab() {
               else setKeyboardOpen(!keyboardOpen);
             }}>Teclado virtual</button>
             <button className="practice-start" disabled={!score || loading || starting} onClick={beginPractice}>Practicar a mi ritmo</button>
+            <button className="tempo-toggle" disabled={!score || loading || starting} title={'Práctica a tempo y micrófono · '+tempo.settings.shortcut.toUpperCase()} onClick={setupTempo}>A tempo</button>
             <button className="progress-toggle" disabled={!score || loading} onClick={() => setProgressOpen(true)}>Mi progreso</button>
             <div className="transport-position"><strong>Compás {currentMeasure+1} <span>/ {score?.totalMeasures || '—'}</span></strong>
               <span aria-label="Posición de reproducción">{score ? `${position.toFixed(1)} / ${score.totalBeats} pulsos` : 'Sin partitura'}</span></div>
           </div>
           <div className="transport-status"><span><i className={playing ? 'playing-dot' : ''} />{playing ? (silent ? 'Tu turno · sin sonido' : region && options.echo ? 'Guía · eco' : 'Reproduciendo') : 'Listo para practicar'}{pass > 1 && <> · <span aria-label="Pasada">Pasada {pass}</span></>}</span>
             <span>{channel !== 'all' ? 'Escucha individual de pentagrama' : hands.mode === 'both' ? 'Ambas manos' : `Mano ${hands.mode === 'right' ? 'derecha' : 'izquierda'}${hands.accompaniment > 0 ? ' · con acompañamiento' : ' · sola'}`}</span>
-            <span className="save-caption">{progressError || sessionError ? 'Guardado pendiente' : 'Guardado en este navegador'}</span></div>
+            <span className="save-caption">{progressError || sessionError ? 'Guardado pendiente' : 'Guardado en este navegador'}</span></div></>}
         </footer>
-        <PracticeProgress open={progressOpen} onClose={() => setProgressOpen(false)} records={progress} title={currentEntry?.title}
+        <TempoDialog t={tempo} bpm={bpm} setBpm={setBpm} context={context} measures={score?.measures}
+          free={()=>{tempo.setPanel(null);launchPractice(context,null,true);}}/>
+        <PracticeProgress open={progressOpen} onClose={() => setProgressOpen(false)} records={progress} timed={tempo.takes} onTimed={item=>{finishPractice();pause();setProgressOpen(false);tempo.setPanel(item);}} title={currentEntry?.title}
           onResume={record => launchPractice(record.context, record)} onRepeat={record => launchPractice(record.context)}
           onReview={reviewMeasure} onExport={exportProgress} />
         <StudioDialog open={handsOpen} onClose={() => setHandsOpen(false)} title="Sonido y manos">

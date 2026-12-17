@@ -1,0 +1,29 @@
+Salamander Grand Piano V3
+Grabaciones de Alexander Holm (Yamaha C5), bajo Creative Commons
+Attribution 3.0 Unported (CC BY 3.0).
+https://creativecommons.org/licenses/by/3.0/
+https://archive.org/details/SalamanderGrandPianoV3
+https://sfzinstruments.github.io/pianos/salamander/
+
+Fuente de los FLAC y de la asignación de notas (SFZ de kinwie)
+https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404
+En esa revisión se usaron Samples/ y la capa v8 de Data/vel_08.txt.
+Los nombres WAV corresponden al número de nota MIDI.
+
+Archivo   Nota    Original      Frecuencia fundamental medida
+45.wav    La2     A2v8.flac      109,68 Hz
+48.wav    Do3     C3v8.flac      130,37 Hz
+60.wav    Do4     C4v8.flac      261,29 Hz
+66.wav    Fa♯4    F#4v8.flac     369,32 Hz
+69.wav    La4     A4v8.flac      440,37 Hz
+84.wav    Do6     C6v8.flac     1051,94 Hz
+
+Adaptación para las pruebas de Piano Playback Lab bajo CC BY 3.0.
+De cada FLAC estéreo de 24 bits se tomaron los primeros 1,5 s, incluido
+el ataque natural. Se promediaron los canales y se aplicó un fundido
+lineal en los últimos 10 ms. Se mantuvieron la afinación y la frecuencia
+de muestreo original. Cada WAV contiene 72 000 muestras mono PCM de
+16 bits con signo a 48 kHz.
+
+Son notas aisladas de piano acústico. Estas pruebas no cubren la acústica
+de una habitación, los micrófonos de cada dispositivo ni los acordes reales.

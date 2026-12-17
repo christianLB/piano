@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { writtenNoteName } from '../../lib/note-display.mjs';
+import { pitchName } from '../../lib/practice-session.mjs';
 import { midiToHz } from '../../lib/playback';
 
 const keys = [
@@ -8,8 +8,9 @@ const keys = [
   ['KeyY', 'Y', 7, 1], ['KeyH', 'H', 9], ['KeyU', 'U', 9, 1], ['KeyJ', 'J', 11], ['KeyK', 'K', 12],
 ];
 
-export default function VirtualKeyboard({ onClose, onNote, folded = false, practicing = false, pendingPitches = [] }) {
+export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = false, practicing = false, pendingPitches = [] }) {
   const [octave, setOctave] = useState(4);
+  const [range,setRange]=useState('octave');
   const [held, setHeld] = useState([]);
   const [audioError, setAudioError] = useState('');
   const context = useRef(null);
@@ -69,6 +70,14 @@ export default function VirtualKeyboard({ onClose, onNote, folded = false, pract
     for (const source of sources.current.keys()) lift(source);
   };
   const changeOctave = next => { liftAll(); setOctave(Math.max(0, Math.min(7, next))); };
+  const base=(octave+1)*12;
+  const low=Math.min(...pendingPitches), high=Math.max(...pendingPitches);
+  const from=range==='full'?21:range==='auto'?Math.min(base,Math.max(21,Math.min(base,Math.floor(low/12)*12)-12)):base;
+  const to=range==='full'?108:range==='auto'?Math.min(108,Math.max(base+12,Math.ceil(high/12)*12)+12):base+12;
+  const pitches=Array.from({length:to-from+1},(_,i)=>from+i);
+  const black=p=>[1,3,6,8,10].includes(p%12);
+  const whiteCount=pitches.filter(p=>!black(p)).length;
+  let left=0;
   const outside = pendingPitches.find(pitch => pitch < (octave + 1) * 12 || pitch > (octave + 2) * 12);
 
   useEffect(() => {
@@ -109,9 +118,12 @@ export default function VirtualKeyboard({ onClose, onNote, folded = false, pract
   }, []);
 
   return <>{folded && <p className="folded-keyboard">Teclado plegado · A–K siguen activos · Z / X cambian de octava</p>}
-  <section className="virtual-keyboard" aria-label="Piano virtual" hidden={folded}>
+  <section className="virtual-keyboard" data-range={range} aria-label="Piano virtual" hidden={folded}>
     <div className="virtual-keyboard-header">
-      <span>Teclado virtual <small>Do{octave}–Do{octave + 1}</small></span>
+      <span>Teclado virtual <small>{pitchName(from)}–{pitchName(to)}</small></span>
+      <select aria-label="Extensión del teclado" value={range} onChange={e=>{liftAll();setRange(e.target.value);}}>
+        <option value="octave">Octava</option><option value="auto">Automático</option><option value="full">88 teclas</option>
+      </select>
       <div className="octave-control">
         <button aria-label="Bajar octava" title="Bajar octava · Z" disabled={octave <= 0} onClick={() => changeOctave(octave - 1)}>−</button>
         <output aria-label="Octava">{octave}</output>
@@ -121,13 +133,15 @@ export default function VirtualKeyboard({ onClose, onNote, folded = false, pract
       <button aria-label="Plegar teclado" onClick={() => { liftAll(); onClose(); }}>⌄</button>
     </div>
     <div className="virtual-keys">
-      {keys.map(([code, shortcut, step, accidental = 0]) => {
-        const pitch = (octave + 1) * 12 + step + accidental;
-        const name = writtenNoteName(step % 12, accidental, octave + Math.floor(step / 12));
-        const left = {0: 1, 2: 2, 5: 4, 7: 5, 9: 6}[step];
+      {pitches.map(pitch => {
+        const accidental=black(pitch);
+        if (!accidental) left++;
+        const shortcut=keys.find(([, ,step,alt=0])=>step+alt===pitch-base)?.[1];
+        const code='pitch'+pitch;
+        const name=pitchName(pitch);
         return <button key={code} type="button" aria-label={name} aria-keyshortcuts={shortcut}
           className={accidental ? 'black-key' : 'white-key'} data-held={held.includes(pitch)} data-pending={pendingPitches.includes(pitch)}
-          style={accidental ? { left: `${left * 12.5}%` } : undefined}
+          style={accidental ? { left: (100*left/whiteCount)+"%",width:(64/whiteCount)+"%" } : undefined}
           onPointerDown={event => {
             if (event.button !== 0) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -140,7 +154,7 @@ export default function VirtualKeyboard({ onClose, onNote, folded = false, pract
             if (event.detail !== 0) return;
             press(code + ':click', pitch);
             window.setTimeout(() => lift(code + ':click'), 140);
-          }}><span>{name}</span><kbd>{shortcut}</kbd></button>;
+          }}>{hints[pitch] && <b className="key-digit">{hints[pitch]}</b>}<span>{range!=='full'||pitch%12===0?name:''}</span><kbd>{shortcut}</kbd></button>;
       })}
     </div>
     <p className="keyboard-hint">{practicing ? 'Alturas a tu ritmo · podés completar acordes por partes.' : 'A–K: notas · varias teclas a la vez: acorde.'} <span>Z / X: octava</span></p>

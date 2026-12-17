@@ -1,0 +1,33 @@
+paquete,severidad,aparece_sin_dev,directo,versiones_en_rutas_marcadas,avisos_directos,hereda_de
+@babel/runtime,moderate,si,no,7.23.1,GHSA-968p-4wvh-cqc8,
+@tootallnate/once,low,si,no,2.0.0,GHSA-vpq2-c234-7xj6,
+brace-expansion,high,si,no,1.1.11 | 2.0.1,GHSA-v6h2-p8h4-qcjw | GHSA-f886-m6hf-6m8v | GHSA-3jxr-9vmj-r5cp | GHSA-mh99-v99m-4gvg | GHSA-rgw5-rvv9-x895 | GHSA-q2hr-2g5m-vwhr | GHSA-qhr7-859c-m2p7 | GHSA-6j4f-fj2g-mc7p,
+braces,high,no,no,3.0.2,GHSA-grv7-fg5c-xmjg,
+browserslist,high,no,no,4.22.1,GHSA-c83g-rgw3-j3cx | GHSA-73wf-gq98-2v4g,
+cacache,high,si,no,17.1.4,,tar
+cross-spawn,critical,si,no,7.0.3,GHSA-3xgq-45jj-v275 | GHSA-ghv9-86vm-4v8m | GHSA-w3gc-668g-rf8f,
+css-what,moderate,no,no,8.0.0,GHSA-4x64-245j-54h4 | GHSA-2xp8-p559-r942 | GHSA-9j36-46c5-8qff,
+gl,moderate,si,no,6.0.2,,node-gyp
+glob,high,si,no,10.3.10 | 7.1.6,GHSA-5j98-mcp5-4vw2 | GHSA-3g3m-2fjr-6pw4 | GHSA-c6wh-w8c3-cv3g,
+ip,high,si,no,2.0.0,GHSA-2p57-rm9w-gvfp | GHSA-78xj-cgh5-2h22,
+lodash,high,si,si,4.17.21,GHSA-r5fr-rjxr-66jc | GHSA-xxjr-mmjv-4gpg,
+make-fetch-happen,high,si,no,11.1.1,,cacache
+micromatch,moderate,no,no,4.0.5,GHSA-952p-6rrq-rcjv,
+minimatch,high,si,no,9.0.3 | 3.1.2,GHSA-3ppc-4f35-3m26 | GHSA-7r86-cg39-jmmj | GHSA-23c5-xmqv-rm74 | GHSA-g3hv-75wg-m249 | GHSA-c859-jr93-m5j4,
+nanoid,high,si,no,3.3.6,GHSA-mwcw-c2x4-8c55 | GHSA-28wg-ghj8-5hjv | GHSA-2v37-7h3g-55p8 | GHSA-xwg4-73v4-xw9w,
+next,critical,si,si,13.5.3,GHSA-fr5h-rqp8-mj6g | GHSA-gp8f-8m3g-qvj9 | GHSA-g77x-44xx-532m | GHSA-7m27-7ghc-44w9 | GHSA-3h52-269p-cp9r | GHSA-g5qg-72qw-gw5v | GHSA-7gfc-8cq8-jh5f | GHSA-4342-x723-ch2f | GHSA-xv57-4mr9-wg8v | GHSA-qpjv-v59x-3qc4 | GHSA-mwv6-3258-q52c | GHSA-5j59-xgg2-r9c4 | GHSA-9g9p-9gw9-jx7f | GHSA-h25m-26qc-wcjf | GHSA-f82v-jwr5-mffw | GHSA-ggv3-7p47-pfv8 | GHSA-3x4c-7xq6-9pq8 | GHSA-q4gf-8mx6-v5v3 | GHSA-8h8q-6873-q5fj | GHSA-3g8h-86w9-wvmq | GHSA-ffhc-5mcf-pf4q | GHSA-vfv6-92ff-j949 | GHSA-gx5p-jg67-6x7h | GHSA-h64f-5h5j-jqjh | GHSA-c4j6-fc7j-m34r | GHSA-36qx-fr4f-26g5 | GHSA-m99w-x7hq-7vfj | GHSA-68g3-v927-f742 | GHSA-4633-3j49-mh5q | GHSA-4c39-4ccg-62r3 | GHSA-p9j2-gv94-2wf4 | GHSA-955p-x3mx-jcvp | GHSA-p293-qw3h-jr36 | GHSA-2xp9-vwfh-vxw4 | GHSA-2464-fhr4-w9xw | GHSA-p3m5-59mp-jv5r | GHSA-pc58-hwjq-p385,postcss | zod
+node-gyp,high,si,no,9.4.0,,glob | make-fetch-happen | rimraf | tar
+opensheetmusicdisplay,moderate,si,si,1.8.4,,gl
+picomatch,high,no,no,2.3.1,GHSA-3v7f-55p6-f55p | GHSA-c2c7-rcm5-vvqj,
+postcss,high,si,si,8.4.14 | 8.4.31,GHSA-7fh5-64p2-3v2j | GHSA-qx2v-qp2m-jg93 | GHSA-6g55-p6wh-862q | GHSA-fxqj-rqcc-2cmp | GHSA-r28c-9q8g-f849,
+postcss-selector-parser,moderate,no,no,6.0.13,GHSA-rj75-hqrm-r3gf,
+qs,moderate,si,si,6.11.2,GHSA-w7fw-mjwx-w883 | GHSA-6rw7-vpxm-498p | GHSA-q8mj-m7cp-5q26 | GHSA-4mjr-xmp4-gh2g | GHSA-6pq8-jhm2-2vcw,
+rimraf,moderate,si,no,3.0.2,,glob
+semver,moderate,si,no,7.5.4,GHSA-rfgr-cjwv-66j6,
+socks,high,si,no,2.7.1,,ip
+source-map-js,high,si,no,1.0.2,GHSA-68fv-2mgg-jv7q,
+sucrase,moderate,no,no,3.34.0,,glob
+tar,critical,si,no,6.2.0,GHSA-f5x3-32g6-xq36 | GHSA-34x7-hfp2-rc4v | GHSA-8qq5-rm4j-mr97 | GHSA-83g3-92jg-28cx | GHSA-qffp-2rhf-9h96 | GHSA-9ppj-qmqm-q256 | GHSA-r6q2-hw4h-h46w | GHSA-vmf3-w455-68vh | GHSA-w8wr-v893-vjvp | GHSA-23hp-3jrh-7fpw | GHSA-8x88-c5mf-7j5w | GHSA-gvwx-54wh-qm9j | GHSA-r292-9mhp-454m | GHSA-mhqm-9wj8-w7r4 | GHSA-hqgx-p3r3-2cfg | GHSA-gvrf-jx37-rjv5 | GHSA-wpwg-r92p-fjjh | GHSA-qv2w-fc3h-pm27 | GHSA-mpg7-vg3p-wc3m | GHSA-ffhw-4r4q-5cwv | GHSA-7c32-79xj-j3jp | GHSA-xm6h-2993-3ch9 | GHSA-9hmx-4f52-v64x | GHSA-9239-v992-p74f | GHSA-5qxq-cgm8-6j7r | GHSA-343g-5v7x-x325,
+tar-fs,high,si,no,2.1.1,GHSA-vj76-c3g6-qr5v | GHSA-8cj5-5rvv-wf4v | GHSA-pq67-2wwv-3xjx,
+yaml,moderate,si,no,1.10.2 | 2.3.2,GHSA-48c2-rrv3-qjmp,
+zod,high,si,no,3.21.4,GHSA-m95q-7qp3-xv42 | GHSA-mrhx-c7xc-m3w5,

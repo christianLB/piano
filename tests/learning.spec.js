@@ -13,6 +13,43 @@ const start=page=>button(page,'Practicar a mi ritmo').click();
 const byHand=page=>page.getByLabel('Mano del historial');
 const coach=page=>page.getByLabel('Plan de estudio');
 
+// Use the three actual editions with known layout discrepancies. Mark each
+// written position as skipped in a disposable legacy profile, then reconcile
+// the count reported by the reader with the practice map after rendering.
+for(const id of ['chopin-nocturne-b108','debussy-clair-de-lune','schumann-presque-trop-serieux-op15-10']){
+  test('uncertain score locations stay outside the diagnosis · '+id,async({page})=>{
+    const item=require('../lib/shelf.json').find(s=>s.id===id);
+    const zip=await require('jszip').loadAsync(require('node:fs').readFileSync('public'+item.volume));
+    globalThis.DOMParser=require('linkedom').DOMParser;
+    const {parseMusicXML}=await import('../lib/musicxml.js');
+    const {inferHands}=await import('../lib/hands.mjs');
+    const score=parseMusicXML(await zip.file(item.path).async('string'));
+    const total=item.report.positions;
+    const context={mapping:inferHands(score.staffChannels),mode:'both',
+      region:{start:0,end:score.totalBeats,label:'Todas las posiciones escritas'}};
+    const record={id:'written',context,startedAt:1,updatedAt:2,status:'completed',accepted:[],index:total,
+      outcomes:Array.from({length:total},()=>({status:'skipped',pitches:[],errors:0})),
+      summary:{total,reached:total,solved:0,clean:0,errors:0,skipped:total,trouble:[]}};
+    await page.addInitScript(({key,record})=>localStorage.setItem(key,JSON.stringify({version:1,attempts:[record]})),
+      {key:'piano-attempts:v1:'+item.hash,record});
+    await ready(page);await button(page,'Biblioteca').click();
+    await page.getByTestId('score-'+id).getByRole('button',{name:/^Detalles de /}).click();
+    await expect(page.locator('.edition-results')).toContainText('posiciones vinculadas');
+    const counts=(await page.locator('.edition-results').innerText()).match(/(\d+) de (\d+) posiciones vinculadas/);
+    expect(+counts[2]).toBe(total);
+    await button(page,'Abrir en el atril').click();
+    await expect(page.locator('.work-title h1')).toHaveText(item.title);
+    await expect(page.getByRole('dialog',{name:'Biblioteca',exact:true})).toBeHidden();
+    await openProgress(page);
+    await expect(coach(page)).toContainText('por incertidumbre o falta de vínculo único');
+    const excluded=Number((await coach(page).innerText()).match(/vínculo único · (\d+)/)[1]);
+    console.log(id,'excluded',excluded,'reader warnings',total-Number(counts[1]));
+    expect(excluded).toBeGreaterThanOrEqual(total-Number(counts[1]));
+    expect(excluded).toBeLessThan(total/2);
+    await expect(coach(page)).toContainText('0 de '+(total-excluded)+' posiciones limpias');
+  });
+}
+
 test('interrupted practice write restores one partial chord on reload',async({page})=>{
   await ready(page);
   await button(page,'Mano derecha').click();

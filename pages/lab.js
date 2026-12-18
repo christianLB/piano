@@ -209,9 +209,10 @@ function PlaybackLab({switched}) {
     finishPractice(); pause(); setProgressOpen(false); tempo.setPanel('setup');
   };
   const attempts = useMemo(()=>[...progress,...tempo.takes],[progress,tempo.takes]);
-  const plans=useMemo(()=>new Map(),[score]);
-  const data=useMemo(()=>score&&!loading ? evidence(score,attempts,locations,plans) : {rows:[],unresolved:0},
-    [score,loading,attempts,locations,plans]);
+  const analysis=useMemo(()=>({plans:new Map(),
+    cursorBeats:new Set(cursorPositionsRef.current.map(p=>p.beat.toFixed(5)))}),[score]);
+  const data=useMemo(()=>score&&!loading ? evidence(score,attempts,locations,analysis) : {rows:[],unresolved:0},
+    [score,loading,attempts,locations,analysis]);
   const overview=useMemo(()=>digest(data,hands.mode,null,'all',hands.mapping),[data,hands.mode,hands.mapping]);
   const canLearn=!tempo.live && !tempo.mic && !loading && !starting;
   const learn=selection=>{

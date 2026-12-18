@@ -1,0 +1,15 @@
+*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4;font-family:system-ui,sans-serif}
+body,blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre,fieldset,ul,ol,menu{margin:0}
+body{line-height:inherit}fieldset,legend,ol,ul,menu,dialog{padding:0}ol,ul,menu{list-style:none}
+button,input,optgroup,select,textarea{font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}
+button,select{text-transform:none}button,[type=button],[type=reset],[type=submit]{appearance:button;background:transparent}
+input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}
+button,summary{cursor:pointer}summary{display:list-item}button:disabled{cursor:default}
+a{color:inherit;text-decoration:inherit}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
+table{text-indent:0;border-color:inherit;border-collapse:collapse}
+b,strong{font-weight:bolder}small{font-size:80%}progress{vertical-align:baseline}
+img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}
+img,video{max-width:100%;height:auto}[hidden]{display:none}
+input[type=search]{appearance:textfield}textarea{resize:vertical}
+@media (prefers-reduced-motion:reduce){*,::before,::after{scroll-behavior:auto!important;transition-duration:0s!important}}

@@ -6,6 +6,7 @@ import {readSession} from '../../lib/library.mjs';
 import {levelFor,matches,searchLibrary} from '../../lib/repertoire.mjs';
 import directory from '../../lib/noctave-index.json';
 import ScoreCheck from './ScoreCheck';
+import {Travel,available} from './Offline';
 
 const colors=['sage','clay','blue','plum','ochre'];
 function Cover({item,inspect}) {
@@ -70,18 +71,19 @@ function Collections({lists,edit,item,back,select}) {
 }
 
 const defaults={query:'',scope:'all',era:'',key:'',level:'',composer:'',order:'featured'};
-export default function Shelf({items,current,favorites,toggleFavorite,collections,edit,read,open,busy,showBook,imports,initialScope,onScope}) {
+export default function Shelf({offline,items,current,favorites,toggleFavorite,collections,edit,read,open,busy,showBook,imports,initialScope,onScope}) {
   const [filters,setFilters]=useState({...defaults,scope:initialScope});
   const [view,setView]=useState(null);
   const update=props=>setFilters(old=>({...old,...props}));
   const choose=scope=>{onScope(scope);setFilters({...defaults,scope});setView(null);};
-  const shown=useMemo(()=>searchLibrary(items,{...filters,favorites,collections}),[items,filters,favorites,collections]);
+  const shown=useMemo(()=>searchLibrary(filters.scope==='offline'?items.filter(i=>available(i,offline.ready)):items,{...filters,favorites,collections}),[items,filters,favorites,collections,offline.ready]);
   const external=filters.scope==='external';
   const elsewhere=useMemo(()=>{
     if(!external)return [];
     const inApp=new Set(items.map(i=>i.edition));
     return directory.filter(d=>!inApp.has(d.edition) && matches(d,filters.query) && (!filters.level||levelFor(d.difficulty)===filters.level));
   },[external,items,filters.query,filters.level]);
+  if(view?.travel)return <Travel offline={offline} items={items} choose={choose} back={()=>setView(null)} open={open} busy={busy}/>;
   if(view?.edition)return <ScoreCheck item={view.edition} back={()=>setView(null)} read={read} open={open} busy={busy}/>;
   if(view?.lists)return <Collections lists={collections} edit={edit} item={view.item} back={()=>setView(null)} select={choose}/>;
   const distinct=key=>[...new Set(items.map(i=>i[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
@@ -100,8 +102,13 @@ export default function Shelf({items,current,favorites,toggleFavorite,collection
         <button onClick={()=>setView({lists:true})}>Colecciones</button>
         {!!collections.length && <select aria-label="Ver colección" value={collections.some(c=>c.id===filters.scope)?filters.scope:''} onChange={e=>choose(e.target.value||'all')}>
           <option value="">Elegir colección</option>{collections.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+        <button className="trip-link" onClick={()=>setView({travel:true})}>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d={offline.ready?'M3 10l5 5L17 5':'M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4'}/>
+          </svg>{offline.ready?'Atril preparado':'Sin conexión'}</button>
       </nav>
       <div className="shelf-filters">
+        {filters.scope==='offline'&&<button className="trip-tag" onClick={()=>choose('all')}>Disponibles sin conexión ×</button>}
         {!external && select('composer','Compositor',distinct('composer'))}
         {!external && select('era','Época',distinct('era'))}
         {select('level','Nivel',['Inicial','Intermedio','Avanzado','Experto'])}
@@ -131,11 +138,11 @@ export default function Shelf({items,current,favorites,toggleFavorite,collection
         <Progress item={entry}/>
         {entry.pdf?<div className="edition-links"><button onClick={()=>showBook(entry)}>Leer las 13 páginas</button><button disabled={busy} onClick={()=>open(entry)}>Practicar el inicio</button>
           <small>Primer sistema interactivo · dos manos</small></div>:
-        <div className="card-bottom"><button className="lib-primary" disabled={busy} onClick={()=>open(entry)}>{active?'Volver a abrir':'Abrir partitura'}</button>
+        <div className="card-bottom"><button className="lib-primary" disabled={busy||(!offline.online&&!available(entry,offline.ready))} onClick={()=>open(entry)}>{!offline.online&&!available(entry,offline.ready)?'Requiere internet':active?'Volver a abrir':'Abrir partitura'}</button>
           <button onClick={inspect} aria-label={'Detalles de '+entry.title}>Ficha</button>
           <button onClick={()=>setView({lists:true,item:entry})} aria-label={'Colecciones de '+entry.title} title="Guardar en colección">＋</button></div>}
         {entry.pdf && <button className="book-add" onClick={()=>setView({lists:true,item:entry})}>＋ Colección</button>}
-        {!entry.pdf && <small className="shelf-credit">{entry.cached?'✓ Guardada':entry.file?'OSMD · En línea':entry.local?'Personal':'Incluida'}
+        {!entry.pdf && <small className="shelf-credit">{offline.ready&&available(entry,true)?'✓ Sin conexión':entry.cached?'✓ Guardada':entry.file?'OSMD · En línea':entry.local?'Personal':'Incluida'}
           {entry.edition && <a href={entry.edition} target="_blank" rel="noreferrer">Noctave · {entry.license} ↗</a>}
           {entry.file && <a href={entry.url} target="_blank" rel="noreferrer">Fuente MusicXML · OSMD ↗</a>}</small>}
       </li>;

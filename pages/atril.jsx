@@ -1,0 +1,10 @@
+import {createRoot} from 'react-dom/client';
+import PlaybackLab from './lab';
+import '../styles/base.css';
+import '../styles/studio.css';
+import '../styles/atril.css';
+import '../styles/tempo.css';
+import '../styles/repertoire.css';
+import '../styles/backup.css';
+import '../styles/offline.css';
+createRoot(document.getElementById('atril')).render(<PlaybackLab/>);

@@ -1,0 +1,28 @@
+.offline-signal{color:#185448;background:#e4eedf;padding:5px 9px;border-radius:20px;font-size:13px;font-weight:bold}
+@media(max-width:900px){.offline-signal{position:absolute;top:100%;right:10px;z-index:4;font-size:11px;pointer-events:none}}
+.trip-panel{max-width:980px;margin:18px auto;color:#203e35;font-size:16px}
+.trip-cover{background:#134a3e;color:#fbfbec;display:flex;align-items:center;justify-content:space-between;border-radius:20px;margin:16px 0;padding:32px 38px;gap:12px}
+.trip-cover svg{flex:0 1 36%;min-width:170px;color:#dfead4}
+.trip-cover small{font-size:13px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase;color:#c9e6d1}
+.trip-panel h3{font:normal clamp(30px,4vw,48px)/1.08 Georgia,serif;margin:12px 0}
+.trip-panel p{max-width:52ch;margin:10px 0 18px;line-height:1.55}
+.piano-studio .trip-panel .trip-primary{color:#19392e;background:#dcedaa;border:none;padding:13px 20px;font-weight:650}
+.piano-studio .trip-panel .trip-primary:hover{background:#ebfac2}
+.trip-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.trip-columns article{min-width:0;background:#fffefa;border:1px solid #dce5d8;border-radius:15px;padding:22px;overflow-wrap:anywhere}
+.trip-columns h4{font:bold 23px Georgia,serif;margin-bottom:15px}
+.trip-columns small,.trip-panel footer{font-size:14px;color:#536c62;display:block}
+.trip-panel footer a{text-decoration:underline;text-underline-offset:3px}
+.trip-panel details{margin-top:16px}
+.trip-panel details button{margin:4px 2px}
+.piano-studio button.trip-recent{width:100%;display:flex;gap:12px;align-items:center;justify-content:space-between;text-align:left;background:transparent;border:0;border-bottom:1px solid #dce3db;padding:10px 0;border-radius:0}
+.trip-recent b,.trip-panel summary{color:#235e50;font-size:14px}
+.piano-studio button.trip-remove{font-size:14px;margin-top:8px}
+.piano-studio .shelf-tabs .trip-link{margin-left:auto;background:#e4eedf;color:#184d40;display:flex;align-items:center;gap:6px;font-weight:bold}
+.trip-link svg{width:18px;height:18px}
+.piano-studio .trip-tag{font-size:13px;background:#dcebdd;color:#0d493c;border-radius:20px}
+@media(max-width:740px){
+ .trip-cover{padding:22px}.trip-cover svg{display:none}.trip-columns{grid-template-columns:1fr}.trip-columns article{padding:16px}
+ .piano-studio .shelf-tabs .trip-link{margin-left:0}.trip-panel{font-size:15px}
+}
+@media(max-height:650px),(max-width:600px){.shelf-controls{position:static}}

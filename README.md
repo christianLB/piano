@@ -1,59 +1,33 @@
-# Piano Project
+# Piano Playback Lab
 
-A web-based interactive piano learning assistant that lets you track your progress.
+Atril privado para estudiar piano con partituras MusicXML y OpenSheetMusicDisplay. Permite trabajar por manos, marcar regiones y digitaciones, escuchar, practicar a tu ritmo o a tempo y revisar tus tomas. Las anotaciones se guardan separadas de la partitura.
 
-![Screenshot Description](.github/screenshots/screenshot1.png)
+## Probar la app
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+Usá Node 24.24.0 y npm 11.6.2. Desde la carpeta del proyecto, ejecutá
 
-## Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/christianLB/piano.git
-
-   ```
-
-2. cd piano
-3. npm install
-
-## Getting Started
-
-First, run the development server:
-
-```bash
+```sh
+npm ci --omit=optional --ignore-scripts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrí [localhost en el puerto 3000](http://localhost:3000/). El comando compila el atril y sirve la salida estática. Para probar cambios de código volvé a compilar. Con una compilación existente podés ejecutar `npm start`.
 
-## Usage
+1. Abrí una obra desde Biblioteca o importá tu MusicXML o MXL.
+2. Elegí la mano y usá Reproducir, A mi ritmo o A tempo. El teclado virtual permite practicar sin instrumento conectado.
+3. En **Biblioteca → Sin conexión** podés preparar el equipo para estudiar sin internet.
+4. En **Biblioteca → Respaldo** podés guardar una copia portátil y restaurarla en otro perfil. El ZIP contiene datos personales sin cifrar.
 
-1. Open your browser and go to `http://localhost:3000`.
-2. Use your keyboard or click on the piano keys to play notes.
+## Guías
 
-## Features
+- [Instalación, compilaciones, pruebas y límites de la versión privada](SPRINT-9.md)
+- [Respaldo integral y migración](SPRINT-8A.md)
+- [Repertorio e importación](SPRINT-7.md)
+- [Auditoría y roadmap de industrialización](docs/industrializacion/README.md)
+- [OpenSheetMusicDisplay](https://opensheetmusicdisplay.github.io/)
 
-- Loads up a musicXML file using Open Sheet Music Display (https://opensheetmusicdisplay.github.io/)
-- Piano Roll feedback of played notes.
-- Cursor score navigation.
-- Highlights correctly played notes under the cursor.
-- Automatically jumps to the next beat when all notes are played correctly.
-- Allows for separate hands tracking.
+Para contribuir, creá una rama desde la base correspondiente y enviá un pull request con las pruebas. Las pantallas anteriores de Next quedan en el repositorio como referencia histórica.
 
-## Contributing
+## Licencia
 
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Submit a pull request.
-
-## License
-
-MIT
+MIT para el código del proyecto. Las partituras, materiales editoriales y dependencias conservan sus licencias respectivas. Consultá [el inventario de derechos](docs/industrializacion/05-licencias.md) antes de redistribuirlos.

@@ -92,9 +92,12 @@ export default function Backup({current,setLocked,back}){
     setDraft(await unfinished());
     const state=await snapshot();
     const data=await collect(state.raw,catalog);
-    const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+    // Quota reporting can lag behind IndexedDB, particularly just after a restart.
     const info=inventory(data,catalog);
-    setBase({state,data,info,free:estimate?estimate.quota-estimate.usage:null});
+    setBase({state,data,info,free:null});
+    navigator.storage?.estimate?.().then(estimate=>{
+      setBase(old=>old?.state===state?{...old,free:estimate.quota-estimate.usage}:old);
+    }).catch(()=>{});
   };
   useEffect(()=>{
     if(started.current)return;

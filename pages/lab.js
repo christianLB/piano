@@ -1,5 +1,5 @@
-import { studyStorage, readyWorkspace } from '../lib/workspace.mjs';
-import Head from "next/head";
+import { studyStorage, readyWorkspace, hasPendingEdits } from '../lib/workspace.mjs';
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cursorBeat, parseMusicXML, sourcePosition, performancePosition } from "../lib/musicxml";
 import { WebAudioTransport } from "../lib/playback";
@@ -49,7 +49,7 @@ export default function StudyGate(){
 }
 
 function PlaybackLab({switched}) {
-  const [writeError,setWriteError]=useState('');
+  const [writeError,setWriteError]=useState(()=>hasPendingEdits()?'Hay una anotación interrumpida. Abrí Biblioteca y exportá un respaldo para conservar las dos versiones.':'');
   useEffect(()=>{
     const warn=event=>setWriteError(event.detail);
     window.addEventListener('piano-write-error',warn);
@@ -85,6 +85,7 @@ function PlaybackLab({switched}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [currentEntry, setCurrentEntry] = useState(null);
+  useEffect(()=>{document.title=(currentEntry?.title||'Piano')+' · Playback Lab';},[currentEntry]);
   const [channel, setChannel] = useState('all');
   const [sessionError, setSessionError] = useState('');
   const sessionSnapshot = useRef(null);
@@ -298,7 +299,7 @@ function PlaybackLab({switched}) {
     if (version !== loadVersion.current) { release(); return; }
     try {
       const timeline = parseMusicXML(xml);
-      const { OpenSheetMusicDisplay } = await import("opensheetmusicdisplay");
+      const { OpenSheetMusicDisplay } = (await import("opensheetmusicdisplay")).default;
       const osmd = osmdRef.current || new OpenSheetMusicDisplay(containerRef.current, {
         backend: "svg",
         // A single observer below also handles side panels and restores the cursor.
@@ -539,7 +540,6 @@ function PlaybackLab({switched}) {
 
   return (
     <div className={`piano-studio ${focus ? 'is-focus' : ''} ${session || tempo.live ? 'is-practicing' : ''} ${tempo.live ? 'timed-live' : ''}`}>
-      <Head><title>{`${currentEntry?.title || 'Piano'} · Playback Lab`}</title><meta name="description" content="Un espacio de práctica centrado en tu partitura." /></Head>
       <main className="studio-shell">
         <header className="appbar">
           <a className="studio-brand" href="/" aria-label="Piano Playback Lab"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 30V8h4v11h3v11zm10 0V19h2V5h5v14h2v11zm12 0V19h3V2h5v28z" /></svg><span>piano</span></a>

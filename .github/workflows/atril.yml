@@ -1,0 +1,30 @@
+name: Atril privado
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm install -g npm@11.6.2 --ignore-scripts
+      - run: npm ci --omit=optional --ignore-scripts
+      - run: npm audit --omit=optional --audit-level=high
+      - run: npm run fetch:scores
+      - run: npm test
+      - run: npm run test:real
+      - run: npm run build
+      - run: npm run build:check
+      - run: node node_modules/@playwright/test/cli.js test --workers=1 --reporter=dot
+      - run: node scripts/check-local-scores.mjs out

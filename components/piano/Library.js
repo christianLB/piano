@@ -1,16 +1,18 @@
 import { studyStorage, libraryStore as scoreCache, flush } from '../../lib/workspace.mjs';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { hashXml, MAX_XML_BYTES, readSession } from '../../lib/library.mjs';
-import dynamic from 'next/dynamic';
-const Backup = dynamic(()=>import('./Backup'),{ssr:false,loading:()=> <p role="status">Abriendo respaldo…</p>});
+import {lazy,Suspense} from 'react';
+const Backup=lazy(()=>import('./Backup'));
 import {accept,collectionsKey,updateCollection,directScore,droppedFiles,describeXml,decodeScore,obtainScore} from '../../lib/repertoire.mjs';
 import catalog from '../../lib/shelf.json';
 import StudioDialog from './StudioDialog';
 import Facsimile from './Facsimile';
 import Shelf from './Shelf';
+import {useOffline} from './Offline';
 import {inspectEdition} from './ScoreCheck';
 
 export default function Library({ onOpen, busy, current, onFailure, beforeBackup, switched }) {
+  const offline=useOffline();
   const [backup,setBackup]=useState(false);
   const [locked,setLocked]=useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -185,11 +187,12 @@ export default function Library({ onOpen, busy, current, onFailure, beforeBackup
     <button className="library-trigger" aria-expanded={expanded} onClick={()=>{setExpanded(true);setError('');}}><span aria-hidden="true">▤</span> Biblioteca</button>
     <label className="upload-score" title="Abrir uno o varios archivos">Abrir MusicXML<input aria-label="Abrir MusicXML" type="file" multiple accept={accept} disabled={disabled} onChange={upload}/></label>
     {pending && <span className="loading-message" role="status">Abriendo partitura…</span>}
+    {!expanded && !offline.online && <span className="offline-signal" role="status">Sin conexión</span>}
     {!expanded && error && <p role="alert" className="library-message">{error}</p>}
     {success && <div className="backup-success" role="status">Espacio de estudio activado. <button onClick={()=>setSuccess(false)}>Entendido</button></div>}
     {!expanded && notice && <p role="status" className="library-message">{notice}</p>}
     <StudioDialog open={expanded} onClose={dismiss} title={backup?'Respaldo y restauración':reading?'20 ans':adding?'Importar partituras':'Biblioteca'} wide>
-      {expanded && (backup?<Backup current={current} setLocked={setLocked} back={()=>setBackup(false)}/>:reading?<Facsimile entry={reading} onBack={()=>setReading(null)} busy={disabled} onPractice={()=>open(reading)}/>:
+      {expanded && (backup?<Suspense fallback={<p role="status">Abriendo respaldo…</p>}><Backup current={current} setLocked={setLocked} back={()=>setBackup(false)}/></Suspense>:reading?<Facsimile entry={reading} onBack={()=>setReading(null)} busy={disabled} onPractice={()=>open(reading)}/>:
       <section className={'library repertoire'+(drag?' dragging':'')} aria-label="Biblioteca de partituras" onDrop={drop} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDrag(false);}}>
         {error && <p role="alert" className="library-error">{error}</p>}
         {notice && <p role="status">{notice}</p>}
@@ -220,7 +223,7 @@ export default function Library({ onOpen, busy, current, onFailure, beforeBackup
               {line.item&&<button disabled={disabled} onClick={()=>{back();open(line.item);}}>Abrir</button>}
             </li>)}</ul>
           </>}
-        </div>:<Shelf items={items} current={current} favorites={favorites} toggleFavorite={toggleFavorite}
+        </div>:<Shelf offline={offline} items={items} current={current} favorites={favorites} toggleFavorite={toggleFavorite}
           collections={collections} edit={edit} read={read} open={open} busy={disabled} showBook={setReading}
           imports={imports} initialScope={scope} onScope={setScope}/>}
       </section>)}

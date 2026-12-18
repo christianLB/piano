@@ -1,35 +1,32 @@
 {
   "name": "piano",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
+    "dev": "npm run build && node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
     "test": "node --test lib/musicxml.test.mjs lib/playback.test.mjs lib/score-practice.test.mjs lib/library.test.mjs lib/hands.test.mjs lib/practice-session.test.mjs lib/practice-progress.test.mjs lib/study.test.mjs lib/tempo.test.mjs lib/repertoire.test.mjs lib/study-archive.test.mjs",
     "test:e2e": "playwright test",
     "fetch:scores": "node scripts/fetch-real-scores.mjs",
-    "test:real": "node --test lib/real-scores.test.mjs"
+    "test:real": "node --test lib/real-scores.test.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "build:restricted": "node scripts/build.mjs --restricted"
   },
   "dependencies": {
-    "@chakra-ui/react": "^2.8.1",
-    "@fortawesome/free-solid-svg-icons": "^6.4.2",
-    "@fortawesome/react-fontawesome": "^0.2.0",
     "jszip": "3.10.1",
-    "lodash": "^4.17.21",
-    "next": "latest",
-    "opensheetmusicdisplay": "^1.8.4",
-    "qs": "^6.11.2",
-    "react": "latest",
-    "react-dom": "latest",
-    "webmidi": "^3.1.6"
+    "opensheetmusicdisplay": "1.8.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
-    "autoprefixer": "latest",
-    "linkedom": "^0.18.15",
-    "postcss": "latest",
-    "tailwindcss": "latest"
-  }
+    "@playwright/test": "1.65.0",
+    "esbuild-wasm": "0.28.2",
+    "linkedom": "0.18.15",
+    "pngjs": "7.0.0"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "npm@11.6.2"
 }

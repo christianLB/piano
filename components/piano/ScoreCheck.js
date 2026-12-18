@@ -5,7 +5,7 @@ import {describeXml} from '../../lib/repertoire.mjs';
 
 // A separate surface keeps import failures and preview layout away from the live atril.
 export async function inspectEdition(xml,analysis,host,onTargets) {
-  const {OpenSheetMusicDisplay}=await import('opensheetmusicdisplay');
+  const {OpenSheetMusicDisplay}=(await import('opensheetmusicdisplay')).default;
   const box=host || document.createElement('div');
   if(!host) {
     box.style.cssText='position:fixed;left:-5000px;width:940px;top:0;visibility:hidden;pointer-events:none';

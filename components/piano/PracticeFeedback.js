@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { pitchName } from '../../lib/practice-session.mjs';
 
@@ -6,7 +6,9 @@ export default function PracticeFeedback({ session, container, zoom, follow }) {
   const [ghost, setGhost] = useState(null);
   const [cursor, setCursor] = useState(null);
   const previousGroup = useRef(null);
-  useEffect(() => {
+  // OSMD replaces the staves synchronously. Discard old coordinates before
+  // paint, then measure again once the new note locations are attached.
+  useLayoutEffect(() => {
     const correct = new Set(session.correct);
     const group = session.groups[session.index];
     const expected = new Set(group?.notes.filter(note => !session.accepted.includes(note.pitch)).flatMap(note => note.locations.slice(0, 1)) || []);
@@ -35,7 +37,7 @@ export default function PracticeFeedback({ session, container, zoom, follow }) {
           if (follow && (top < viewport.top + 24 || bottom > viewport.bottom - 24))
             readingArea.scrollTop += top - viewport.top - Math.min(100, viewport.height / 4);
         }
-        setCursor({ x, top, bottom, viewport });
+        setCursor({ zoom, x, top, bottom, viewport });
       } else setCursor(null);
       const wrong = session.wrong;
       if (!wrong) { setGhost(null); return; }
@@ -59,12 +61,12 @@ export default function PracticeFeedback({ session, container, zoom, follow }) {
       const ledgerLines = [];
       for (let line = top - 2 * step; line >= y - .5; line -= 2 * step) ledgerLines.push((line - y) / scale);
       for (let line = bottom + 2 * step; line <= y + .5; line += 2 * step) ledgerLines.push((line - y) / scale);
-      setGhost({ x: bounds.left + bounds.width / 2, y, scale, pitch: wrong.pitch, ledgerLines,
+      setGhost({ zoom, x: bounds.left + bounds.width / 2, y, scale, pitch: wrong.pitch, ledgerLines,
         visible: y > viewport.top + 22 && y < viewport.bottom && bounds.left >= viewport.left && bounds.right <= viewport.right });
     };
     paint();
     const observer = new MutationObserver(paint);
-    observer.observe(container, { childList: true, subtree: true });
+    observer.observe(container, { childList: true, subtree: true, attributeFilter: ['data-note-location'] });
     const resize = new ResizeObserver(paint);
     resize.observe(container.closest('.score-viewport'));
     window.addEventListener('scroll', paint, true);
@@ -80,12 +82,12 @@ export default function PracticeFeedback({ session, container, zoom, follow }) {
     };
   }, [session, container, zoom, follow]);
   return createPortal(<>
-    {cursor && <div className="practice-cursor-clip" style={{
+    {cursor && cursor.zoom===zoom && <div className="practice-cursor-clip" style={{
       left:cursor.viewport.left, top:cursor.viewport.top, width:cursor.viewport.width, height:cursor.viewport.height }}>
       <div className="practice-cursor" role="img" aria-label="Cursor de práctica" style={{
         left:cursor.x-cursor.viewport.left, top:cursor.top-cursor.viewport.top, height:cursor.bottom-cursor.top }} />
     </div>}
-    {ghost?.visible &&
+    {ghost?.visible && ghost.zoom===zoom &&
     <div className="practice-ghost" role="img" aria-label={`Nota tocada ${pitchName(ghost.pitch)}`}
       style={{left: ghost.x, top: ghost.y}}>
       <span>{pitchName(ghost.pitch)}</span>

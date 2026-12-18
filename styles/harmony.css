@@ -1,0 +1,60 @@
+.harmonic-tools,.duo{display:flex;gap:6px;flex-wrap:wrap}
+.harmonic-tools{margin:7px 0}
+.harmonic-tools>*{flex:1}
+.harmony-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
+.harmony-layer>div{display:flex;gap:2px;position:absolute;justify-content:center}
+.piano-studio .harmony-layer button{pointer-events:auto;background:#edf5dcf2;color:#23483f;border:1px solid #b7cba9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;min-height:0;padding:2px 3px;font-size:12px;line-height:1.2;max-width:94px}
+.piano-studio .harmony-layer button:hover{background:#193e39;color:white}
+.studio-dialog:has(.harmony-room){width:min(980px,96vw)}
+.harmony-room{grid-template-columns:minmax(0,1fr)}
+.harmony-room>*{min-width:0}
+.harmony-room select,.harmonic-tools select,.harmony-room input{padding:8px 10px;border:1px solid #b7c9bd;border-radius:8px;background:#fff;color:#20433b;min-width:0;max-width:100%;font:inherit}
+.harmony-room input[type=number]{width:74px}
+.harmony-room .controls{border:none;margin:0;padding:0}
+.harmony-room .duo{background:#e2ece4;border-radius:12px;padding:4px;gap:2px}
+.piano-studio .harmony-room .duo button{background:transparent;border:none;min-height:33px;padding:7px 14px}
+.piano-studio .harmony-room .duo button[aria-pressed=true],.piano-studio .transport11 button.go,.piano-studio .harmony-room .teacher button[aria-pressed=true]{color:white;background:#22544b}
+.harmonic-strip{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:3px 1px 5px}
+.piano-studio .harmony-room .harmonic-strip button{display:grid;gap:4px;flex:1 0 auto;min-width:96px;max-width:170px;text-align:left;padding:10px 15px;border-radius:12px;border:1px solid #cedace;color:#25493e;background:#f9fbf5}
+.harmonic-strip strong{font:normal 25px/1 Georgia,serif}
+.harmonic-strip small,.harmonic-strip span{font-size:12px}
+.piano-studio .harmony-room .harmonic-strip button:hover{background:#e8f4d0}
+.piano-studio .harmony-room .harmonic-strip button[aria-pressed=true]{background:#19423a;color:white;border-color:#19423a}
+.harmonic-strip button[aria-pressed=true] strong{color:#e0f3ae}
+.teacher{display:grid;gap:10px}
+.lesson-focus,.improv-focus{display:grid;grid-template-columns:minmax(154px,1fr) 3fr;gap:22px;align-items:center;border:1px solid #d5dfd4;border-radius:14px;padding:16px 20px;background:#f2f5ee;line-height:1.5}
+.lesson-focus h3,.improv-focus>strong{font:normal 38px/1.2 Georgia,serif;margin:3px 0 7px}
+.lesson-focus h3 em{font-size:23px;font-style:normal;color:#587970}
+.lesson-focus p,.improv-focus p,.ideas p{margin:3px 0 7px}
+.lesson-focus p:empty{display:none}
+.lesson-focus small,.lesson-focus .coach-kicker,.transport11 small,.ideas small{color:#526a60;font-size:12px}
+.improv-focus{grid-template-columns:auto 1fr auto;background:#eef5da}
+.transport11 small{margin-left:auto}
+.harmony-room .lab-keys{padding:13px 18px}
+.guide-line{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:9px;font-size:12px}
+[data-tone=chord]{--dot:#53d9aa}
+[data-tone=color]{--dot:#f5b84a}
+[data-tone=scale]{--dot:#81bffc}
+[data-tone=outside]{--dot:#b8b8ba}
+.guide-line span:before,.lab-keys button[data-tone]:after{content:"";display:inline-block;background:var(--dot);width:10px;height:10px;border-radius:50%;margin-right:5px}
+.lab-keys button[data-tone]:after{position:absolute;top:6px;left:calc(50% - 5px);outline:1px solid #182a2344}
+.lab-keys button.white-key[data-tone]{position:relative}
+.lab-keys button.white-key[data-tone]:after{top:10px}
+.guide-staff{width:min(440px,100%);height:auto;justify-self:center;fill:#1e463d}
+.harmony-room .improv-focus:has(+.guide-staff){margin-bottom:-6px}
+.lab-keys button[data-tone=chord][data-held=false]{box-shadow:inset 0 -5px var(--dot)}
+.lab-keys [data-range=full] button[data-tone]:after{width:5px;height:5px;left:calc(50% - 2px)}
+.piano-studio .harmony-room .ideas .record{background:#fce5d8;border:1px solid #edc0ac;color:#8a3829}
+.ideas .record:before{content:"●";padding-right:7px}
+.piano-studio .harmony-room .ideas .record[aria-pressed=true]{background:#942e25;color:white}
+.ideas summary{cursor:pointer;margin:12px 0}
+.ideas details .lab-line{margin-top:5px;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .harmony-room .lab-keys{padding:10px}
+  .lesson-focus,.improv-focus{grid-template-columns:1fr;gap:6px;padding:12px}
+  .lesson-focus h3{display:inline-block;margin-right:10px;font-size:28px}
+  .lesson-focus .coach-kicker{display:block}
+  .transport11 small{margin:0}
+  .guide-line{gap:7px;font-size:11px}
+  .piano-studio .harmony-room .harmonic-strip button{padding:9px;min-width:78px}
+}

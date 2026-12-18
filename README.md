@@ -2,6 +2,8 @@
 
 Atril privado para estudiar piano con partituras MusicXML y OpenSheetMusicDisplay. Permite trabajar por manos, marcar regiones y digitaciones, escuchar, practicar a tu ritmo o a tempo y revisar tus tomas. Las anotaciones se guardan separadas de la partitura.
 
+El [Sprint 11](SPRINT-11.md) incorpora análisis del pasaje, profesor de armonía, improvisación y respaldo de ideas. Para empezar, seleccioná varios compases y abrí **Pasaje → Aprender · Armonía**.
+
 ## Probar la app
 
 Usá Node 24.24.0 y npm 11.6.2. Desde la carpeta del proyecto, ejecutá

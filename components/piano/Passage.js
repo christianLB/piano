@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { measureRange, passage } from '../../lib/study.mjs';
 import { handLabel } from '../../lib/practice-progress.mjs';
 
+import {analyze,chordName} from '../../lib/harmony.mjs';
+import {excerpt} from '../../lib/music-session.mjs';
+
 export function MeasureMap({ measures, current, region, trouble, saved, onSelect, onClear }) {
   const anchor = useRef(null);
   const [preview, setPreview] = useState(null);
@@ -54,7 +57,7 @@ export function MeasureMap({ measures, current, region, trouble, saved, onSelect
   </div>;
 }
 
-function RangeShade({ container, targets, first, last }) {
+function RangeShade({ container, targets, first, last, layer, study, full }) {
   const paper = container.closest('.score-paper');
   const [boxes, setBoxes] = useState([]);
   useEffect(() => {
@@ -66,7 +69,7 @@ function RangeShade({ container, targets, first, last }) {
         const staves = targets.current.get('m/' + index)?.elements;
         if (!staves?.length) continue;
         const top = staves[0].getBoundingClientRect(), bottom = staves.at(-1).getBoundingClientRect();
-        next.push({ left: top.left - origin.left - paper.clientLeft, top: top.top - origin.top - paper.clientTop - 12,
+        next.push({ index, left: top.left - origin.left - paper.clientLeft, top: top.top - origin.top - paper.clientTop - 12,
           width: top.right - top.left, height: bottom.bottom - top.top + 24 });
       }
       setBoxes(next);
@@ -79,12 +82,23 @@ function RangeShade({ container, targets, first, last }) {
     resize.observe(paper);
     return () => { observer.disconnect(); resize.disconnect(); cancelAnimationFrame(frame); };
   }, [paper, first, last, targets, container]);
+  if(layer)return createPortal(<div className="harmony-layer">
+    {boxes.map(({index,left,top,height,width})=><div key={index} style={{left,top:top+height-10,width}}>
+      {layer.get(index)?.map(({c,i})=>
+        <button key={i} style={{flex:c.end-c.start}} disabled={!study.canLearn}
+          title={chordName(c)+' · '+c.role+' · confianza '+c.confidence}
+          onClick={()=>study.learn([],{region:full,index:i})}>
+          {study.degrees?c.roman:chordName(c)}{c.root!=null&&c.confidence==='Baja'?' ?':''}
+        </button>)}
+    </div>)}
+  </div>,paper);
   return createPortal(<div className="passage-shade" aria-hidden="true">
-    {boxes.map((style, index) => <div key={index} style={style} />)}
+    {boxes.map(({index,...style}) => <div key={index} style={style} />)}
   </div>, paper);
 }
 
 export default function Passage({ container, targets, records, measures, onRegion, activeHand, save, ready, study, onSuggest }) {
+  const [layer,setLayer]=useState('');
   const { panel, map, region, current, bpm, trouble, options, setOptions, busy, onClose, onClear, onReview } = study;
   const [first, last] = measureRange(measures, region, current);
   const regions = useMemo(() => records.filter(item => item.kind === 'region'), [records]);
@@ -94,6 +108,15 @@ export default function Passage({ container, targets, records, measures, onRegio
     onRegion(range.start, range.end, null, range.label);
   };
   const full = passage(measures, first, last);
+  const chords=useMemo(()=>{
+    if(!layer || !study.score)return null;
+    const groups=new Map();
+    analyze(study.score,excerpt(study.score,{material:true,selection:[],region:full})).forEach((c,i)=>{
+      if(!groups.has(c.measure))groups.set(c.measure,[]);
+      groups.get(c.measure).push({c,i});
+    });
+    return groups;
+  },[study.score,layer,full.start,full.end]);
   const duplicate = regions.some(item => item.start === 'm/' + first && item.end === 'm/' + last &&
     item.targetBpm === bpm && item.hand === activeHand);
   const remember = () => save([...records, { id: crypto.randomUUID(), kind: 'region', label: full.label,
@@ -104,6 +127,7 @@ export default function Passage({ container, targets, records, measures, onRegio
   const mostDifficult = [...trouble.entries()].sort(([, a], [, b]) => b.errors + b.skipped + (b.rhythm||0) - a.errors - a.skipped - (a.rhythm||0))[0];
   return <>
     {region && <RangeShade container={container} targets={targets} first={first} last={last} />}
+    {chords && <RangeShade container={container} targets={targets} first={first} last={last} layer={chords} study={{...study,degrees:layer==='degrees'}} full={full}/>}
     {map && createPortal(<MeasureMap measures={measures} current={current} region={region} trouble={trouble}
       saved={saved} onSelect={select} onClear={onClear} />, map)}
     {panel && createPortal(<div className="passage-panel">
@@ -116,6 +140,12 @@ export default function Passage({ container, targets, records, measures, onRegio
       </div> : <button className="wide-action" onClick={() => select(current, current)}>Aislar compás {current + 1}</button>}
       <p>Arrastrá en el mapa o elegí «Pasaje» en el selector para marcar compases en el pentagrama.</p>
       <button className="wide-action" disabled={!study.canLearn} onClick={()=>study.learn([])}>Aprender · Armonía</button>
+      <div className="harmonic-tools">
+        <button onClick={()=>study.learn([],{improv:true})} disabled={!study.canLearn}>Improvisar</button>
+        <select aria-label="Capa de armonía" value={layer} onChange={e=>setLayer(e.target.value)}>
+          <option value="">Sin cifrado</option><option value="names">Acordes</option><option value="degrees">Grados</option>
+        </select>
+      </div>
       {!study.canLearn && <p>Terminá la toma o desconectá el micrófono para explorar.</p>}
       {region && <>
       <h3>Escucha</h3>

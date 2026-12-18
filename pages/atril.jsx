@@ -7,4 +7,5 @@ import '../styles/tempo.css';
 import '../styles/repertoire.css';
 import '../styles/backup.css';
 import '../styles/offline.css';
+import '../styles/learning.css';
 createRoot(document.getElementById('atril')).render(<PlaybackLab/>);

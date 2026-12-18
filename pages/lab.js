@@ -15,7 +15,10 @@ import HandsPanel from '../components/piano/HandsPanel';
 import VirtualKeyboard from '../components/piano/VirtualKeyboard';
 import PracticeFeedback from '../components/piano/PracticeFeedback';
 import PracticeProgress from '../components/piano/PracticeProgress';
-import { practiceGroups, startPractice, practiceInput, skipPractice, pitchName } from '../lib/practice-session.mjs';
+import { startPractice, practiceInput, skipPractice, pitchName } from '../lib/practice-session.mjs';
+import { musicSession, practicePlan, practiceScope, routeNote } from '../lib/music-session.mjs';
+import { evidence, digest } from '../lib/learning.mjs';
+import Lesson from '../components/piano/Lesson';
 import { readProgress, saveProgress, practiceRecord, restorePractice, scopeKey } from '../lib/practice-progress.mjs';
 import { measureRange, nextRound, passage } from '../lib/study.mjs';
 import { practiceSummary } from '../lib/practice-progress.mjs';
@@ -99,6 +102,8 @@ function PlaybackLab({switched}) {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [keyboardFolded, setKeyboardFolded] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
+  const [lesson,setLesson]=useState(null);
+  const [locations,setLocations]=useState(new Map());
   const [progress, setProgress] = useState([]);
   const [progressError, setProgressError] = useState('');
   const [session, setSession] = useState(null);
@@ -136,10 +141,7 @@ function PlaybackLab({switched}) {
     setSilent(false);
     setStreak(0);
     if (window.innerWidth <= 1050) setPanelOpen(false);
-    const practiceTimeline = context.region ? score.written : score.performance;
-    const start = context.region?.start ?? 0;
-    const groups = practiceGroups(practiceTimeline, score.staffChannels, context.mapping,
-      context.mode, start, context.region?.end ?? practiceTimeline.totalBeats);
+    const {groups}=practicePlan(score,context);
     if (!groups.length) { tempo.disconnect(); setProgressError('Este pasaje no tiene ataques para la mano elegida. Probá otra mano o región.'); return; }
     const next = record ? restorePractice(groups, record) : startPractice(groups);
     if (!next) { setProgressError('Ese intento no coincide con el pasaje actual. Podés repetirlo desde el principio; su resumen se conserva.'); return; }
@@ -153,7 +155,7 @@ function PlaybackLab({switched}) {
   };
   // Keep the completed attempt visible briefly, then start a fresh record.
   useEffect(() => {
-    if (!session || session.index < session.groups.length || !region || !(options.adaptive || options.expand)) return;
+    if (lesson || progressOpen || !session || session.index < session.groups.length || !region || !(options.adaptive || options.expand)) return;
     const context = practiceContext.current.context;
     const timer = setTimeout(() => {
       const next = nextRound(practiceSummary(session), streak, bpm, options.expand, score.measures, region);
@@ -162,17 +164,15 @@ function PlaybackLab({switched}) {
       setStreak(next.streak);
     }, 1100);
     return () => clearTimeout(timer);
-  }, [session, region, options, streak, bpm, score]);
+  }, [session, region, options, streak, bpm, score, lesson, progressOpen]);
 
-  const beginPractice = () => launchPractice({ mode: hands.mode, mapping: hands.mapping, region });
+  const beginPractice = () => launchPractice(context);
   const restartPractice = () => {
     const context = practiceContext.current.context;
     finishPractice('ended',!!tempo.mic);
     launchPractice(context,null,!!tempo.mic);
   };
-  const receiveNote = event => {
-    if (tempo.live) return tempo.input(event);
-    if (event.uncertain || (tempo.mic && event.source!=='mic')) return;
+  const practiceNote = event => {
     if (sessionRef.current) {
       const next=practiceInput(sessionRef.current,event);
       updatePractice(next);
@@ -182,7 +182,12 @@ function PlaybackLab({switched}) {
   const [follow, setFollow] = useState(true);
   const [hands, setHands] = useState(() => restoreHands([], null));
   const [digits,setDigits] = useState({});
-  const context = { mode:hands.mode,mapping:hands.mapping,region };
+  const snapshot = selection=>musicSession({hash:currentEntry?.hash,selection,hands,region,pass,zoom,bpm,position});
+  const context = practiceScope(snapshot()) || {mode:hands.mode,mapping:hands.mapping,region};
+  const receiveNote=event=>routeNote(event,{
+    activity:lesson?'learn':'practice',source:tempo.live?.take.source || (tempo.mic?'mic':'virtual'),
+    timed:tempo.live?tempo.input:null, practice:practiceNote
+  });
   const tempo = useTempo({
     score,hash:currentEntry?.hash,context,bpm,setBpm,container:containerRef.current,fail:setProgressError,
     prepare:(ctx,speed,clear,keys)=>{
@@ -204,6 +209,17 @@ function PlaybackLab({switched}) {
     finishPractice(); pause(); setProgressOpen(false); tempo.setPanel('setup');
   };
   const attempts = useMemo(()=>[...progress,...tempo.takes],[progress,tempo.takes]);
+  const plans=useMemo(()=>new Map(),[score]);
+  const data=useMemo(()=>score&&!loading ? evidence(score,attempts,locations,plans) : {rows:[],unresolved:0},
+    [score,loading,attempts,locations,plans]);
+  const overview=useMemo(()=>digest(data,hands.mode,null,'all',hands.mapping),[data,hands.mode,hands.mapping]);
+  const canLearn=!tempo.live && !tempo.mic && !loading && !starting;
+  const learn=selection=>{
+    if(!canLearn) return;
+    if(playing) pause();
+    if(sessionRef.current?.held.length) updatePractice({...sessionRef.current,held:[]});
+    setLesson(snapshot(selection));
+  };
   const activeGroup=tempo.live?.group || session?.groups[session.index];
   const hints=Object.fromEntries((activeGroup?.notes || []).map(n=>[n.pitch,digits[n.locations[0]]]));
   const pendingPitches = tempo.live ? tempo.live.group.notes.map(n=>n.pitch) : session?.groups[session.index]?.notes.filter(note => !session.accepted.includes(note.pitch)).map(note => note.pitch) || [];
@@ -546,6 +562,7 @@ function PlaybackLab({switched}) {
           <Library switched={switched} beforeBackup={()=>{finishPractice();pause();persistSession();}} onOpen={loadScore} busy={starting || !!tempo.live} current={currentEntry} onFailure={() => setLoading(false)} />
           <div className="work-title"><h1>{currentEntry?.title || 'Preparando tu partitura'}</h1><p>{currentEntry?.composer || 'Tu espacio de práctica'}</p></div>
           <div className="app-actions">
+            {!score && !loading && <button onClick={()=>learn([])}>Aprender</button>}
             <button aria-label="Pasaje" className="passage-toggle" disabled={!score} aria-pressed={panelOpen && !notebookOpen && !focus}
               onClick={() => { setPanelOpen(!panelOpen || notebookOpen || focus); toggleNotebook(false); setFocus(false); }}>Pasaje</button>
             <button aria-label="Cuaderno" aria-expanded={notebookOpen && !focus} onClick={() => toggleNotebook(!notebookOpen || focus)}>▧ <span>Cuaderno</span></button>
@@ -578,7 +595,7 @@ function PlaybackLab({switched}) {
           measures={score.measures} staffHands={staffHands} activeHand={hands.mode} dimHands={hands.dim} soundingMarks={soundingMarks}
           onNotebook={() => toggleNotebook(true)} onNavigate={navigate}
           onRegion={selectRegion} study={{ panel: passageRef.current, map: mapRef.current, region, current: currentMeasure,
-            bpm, progress:attempts, options, hands: Object.values(hands.mapping), onHand: chooseHand, busy: playing || starting || !!session || !!tempo.live, onClear: clearRegion,
+            bpm, trouble:overview.trouble, onIndex:setLocations, learn, canLearn, options, hands: Object.values(hands.mapping), onHand: chooseHand, busy: playing || starting || !!session || !!tempo.live, onClear: clearRegion,
             setOptions: updater => { pausedAt.current = null; setSilent(false); setOptions(updater); },
             onClose: () => setPanelOpen(false),
             onReview: index => launchPractice({ mode: hands.mode, mapping: hands.mapping, region: passage(score.measures, index, index) }) }} />}
@@ -629,7 +646,7 @@ function PlaybackLab({switched}) {
           </div>}
           {!session && !tempo.live && resumable && <div className="resume-practice"><span>Práctica guardada · {resumable.index} / {resumable.summary.total} posiciones</span>
             <button onClick={() => launchPractice(resumable.context, resumable)}>Retomar práctica</button></div>}
-          {keyboardOpen && <VirtualKeyboard hints={hints} key={practiceEpoch.current} onNote={receiveNote} pendingPitches={pendingPitches}
+          {keyboardOpen && <VirtualKeyboard suspended={!!lesson} hints={hints} key={practiceEpoch.current} onNote={receiveNote} pendingPitches={pendingPitches}
             folded={keyboardFolded} practicing={!!session} onClose={() => { if (session || tempo.live) setKeyboardFolded(true); else setKeyboardOpen(false); }} />}
           {!tempo.live && <><div className="transport-main">
             {playing && region && options.echo && <strong className="echo-state">{silent ? 'Tu turno' : 'Guía'}</strong>}
@@ -660,7 +677,12 @@ function PlaybackLab({switched}) {
         </footer>
         <TempoDialog t={tempo} bpm={bpm} setBpm={setBpm} context={context} measures={score?.measures}
           free={()=>{tempo.setPanel(null);launchPractice(context,null,true);}}/>
+        <Lesson session={lesson} score={score} onClose={()=>setLesson(null)} />
         <PracticeProgress open={progressOpen} onClose={() => setProgressOpen(false)} records={progress} timed={tempo.takes} onTimed={item=>{finishPractice();pause();setProgressOpen(false);tempo.setPanel(item);}} title={currentEntry?.title}
+          insight={{hash:currentEntry?.hash,data,context,bpm,measures:score?.measures,onApply:(range,mode,speed)=>{
+            setProgressOpen(false);selectRegion(range.start,range.end,speed,range.label,mode);
+            setChannel('all');setLoop(false);setOptions(defaultOptions);
+          }}}
           onResume={record => launchPractice(record.context, record)} onRepeat={record => launchPractice(record.context)}
           onReview={reviewMeasure} onExport={exportProgress} />
         <StudioDialog open={handsOpen} onClose={() => setHandsOpen(false)} title="Sonido y manos">

@@ -8,7 +8,7 @@ const keys = [
   ['KeyY', 'Y', 7, 1], ['KeyH', 'H', 9], ['KeyU', 'U', 9, 1], ['KeyJ', 'J', 11], ['KeyK', 'K', 12],
 ];
 
-export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = false, practicing = false, pendingPitches = [] }) {
+export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = false, practicing = false, pendingPitches = [], inLesson=false, suspended=false }) {
   const [octave, setOctave] = useState(4);
   const [range,setRange]=useState('octave');
   const [held, setHeld] = useState([]);
@@ -69,6 +69,7 @@ export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = fa
   const liftAll = () => {
     for (const source of sources.current.keys()) lift(source);
   };
+  useEffect(()=>{ if(suspended) liftAll(); },[suspended]);
   const changeOctave = next => { liftAll(); setOctave(Math.max(0, Math.min(7, next))); };
   const base=(octave+1)*12;
   const low=Math.min(...pendingPitches), high=Math.max(...pendingPitches);
@@ -83,7 +84,7 @@ export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = fa
   useEffect(() => {
     const down = event => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
-        document.querySelector('dialog[open]') ||
+        suspended || (!inLesson && document.querySelector('dialog[open]')) ||
         event.target.closest?.('input, textarea, select, [contenteditable]')) return;
       if (['z', 'x'].includes(event.key.toLowerCase())) {
         event.preventDefault(); changeOctave(octave + (event.key.toLowerCase() === 'z' ? -1 : 1)); return;
@@ -105,7 +106,7 @@ export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = fa
       window.removeEventListener('blur', liftAll);
       document.removeEventListener('visibilitychange', hidden);
     };
-  }, [octave]);
+  }, [octave,suspended,inLesson]);
 
   useEffect(() => () => {
     for (const pitch of new Set(sources.current.values())) {

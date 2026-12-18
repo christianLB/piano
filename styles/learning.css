@@ -1,0 +1,38 @@
+.coach,.ear-lab{display:grid;gap:12px;min-width:0;font-size:14px;color:#213e37}
+.coach{padding-bottom:18px;border-bottom:1px solid #d5dfd9;margin-bottom:16px}
+.lab-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab-line>strong:first-child{margin-right:auto}
+.coach-filters select{max-width:100%;padding:7px;background:#fff;border:1px solid #c9d6cf;border-radius:8px;color:inherit}
+.coach-card{background:#173f39;color:#fffef4;border-radius:16px;padding:20px;display:grid;gap:10px}
+.coach-card .coach-kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:bold;color:#bddaca}
+.coach-card h3{margin:0;color:inherit;font:normal 30px/1.1 Georgia,serif}
+.coach-card h3 span{color:#d8ecab}
+.coach-card p,.coach p{margin:0;line-height:1.5}
+.coach-card p{color:#e4eee6}
+.piano-studio .coach-card button{background:transparent;color:inherit;border:1px solid #76968b;padding:9px 13px;border-radius:9px}
+.piano-studio .coach-card button:hover,.piano-studio .coach-card button[aria-pressed=true]{background:#356259}
+.piano-studio .coach-card button.coach-go{background:#dfefb3;color:#193e37;font-weight:bold}
+.coach-stats{margin-top:5px}
+.coach-map{display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(45px,1fr));max-height:172px;overflow:auto;padding:3px}
+.piano-studio .coach-map button{padding:4px 1px;border-radius:7px;background:#f1f3ef;color:#374d47;line-height:1.1;font-size:14px;border:1px solid transparent;min-height:44px}
+.coach-map small{display:block;font-size:11px;margin-top:3px}
+.piano-studio .coach .coach-map button[data-level=hot]{background:#ffd4c7;color:#65251b}
+.piano-studio .coach .coach-map button[data-level=warm]{background:#ffe5aa;color:#69421d}
+.piano-studio .coach .coach-map button[data-level=clean]{background:#cde7d8;color:#183f35}
+.piano-studio .coach-map [aria-pressed=true]{outline:2px solid #183f35}
+.coach-legend,.bar-history p{font-size:12px;color:#496059}
+.bar-history{padding:14px;background:#f2f5ef;border-radius:10px}
+.bar-history ol{max-height:210px;overflow:auto;padding:0;margin:6px 0}
+.bar-history li{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #d5dfd5;padding:8px 0;font-size:13px}
+.bar-history small{display:block}
+.lab-keys{background:#193e39;color:#fff;padding:16px;border-radius:12px;min-width:0}
+.lab-keys .lab-line{justify-content:space-between;margin-top:9px}
+.lab-keys .virtual-keyboard{max-width:100%;width:100%;margin:0}
+.lab-keys .virtual-keyboard-header{flex-wrap:wrap}
+.ear-lab .back-study{justify-self:end}
+@media(max-width:600px){
+  .coach-card,.lab-keys{padding:12px}
+  .coach-card h3{font-size:24px}
+  .coach,.ear-lab{font-size:13px}
+  .piano-studio .coach-card button{padding:9px}
+}

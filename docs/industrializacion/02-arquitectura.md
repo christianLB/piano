@@ -4,6 +4,8 @@
 
 ## Fronteras del sistema
 
+**Ampliación posterior al Sprint 9.** El diagrama describe el recorrido del atril. Para incorporar aprendizaje, improvisación y composición, aplicar la [separación entre material musical, sesión y modo](10-modos.md). Las claves por edición se conservan para el estudio de MusicXML. Una sesión libre o un boceto pueden existir sin edición.
+
 ```mermaid
 flowchart TD
   UI[Atril, biblioteca y cuaderno] --> D[Casos de uso musicales]

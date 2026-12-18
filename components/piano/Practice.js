@@ -67,6 +67,7 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
         byLocation.get(location).push(element);
       }
       notesByLocation.current = byLocation;
+      study.onIndex(new Map([...byLocation].map(([key,els])=>[key,els.length])));
       paintSoundingNotes();
       setNoteTooltip(previous => previous?.element.isConnected ? previous : null);
     };
@@ -353,7 +354,10 @@ export default function Practice({ onFingers, study, notebook, osmd, container, 
     <button onClick={() => add("region")} disabled={!selection.size || !key}>Crear región</button>
     {selectedNote?.kind === 'nota' && <button disabled={!key} onClick={() => { setMenu(null); setFingerNote(selectedNote); }}>Digitación</button>}
     {selectedNote?.kind === 'nota' && <button disabled={!key} onClick={() => { setMenu(null); setAnnotation(selectedNote); }}>Anotar</button>}
-    {selection.size > 1 && mode === 'nota' && <button onClick={() => suggest(0, measures.length - 1, true)}>Digitar frase</button>}</>;
+    {selection.size > 1 && mode === 'nota' && <button onClick={() => suggest(0, measures.length - 1, true)}>Digitar frase</button>}
+    <button disabled={!selection.size || !study.canLearn} onClick={()=>{
+      setMenu(null); study.learn(ordered(selection));
+    }}>Explorar selección</button></>;
   return <section className={`practice ${selection.size ? 'has-selection' : 'no-selection'}`} onKeyDown={event => { if (event.key === "Escape") setMenu(null); }}>
     <Passage container={container} targets={targets} records={records} measures={measures} onRegion={onRegion}
       activeHand={activeHand} save={save} ready={!!key} study={study} onSuggest={suggest} />

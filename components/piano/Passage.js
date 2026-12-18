@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { measureRange, passage, troubleMap } from '../../lib/study.mjs';
+import { measureRange, passage } from '../../lib/study.mjs';
 import { handLabel } from '../../lib/practice-progress.mjs';
 
 export function MeasureMap({ measures, current, region, trouble, saved, onSelect, onClear }) {
@@ -85,9 +85,8 @@ function RangeShade({ container, targets, first, last }) {
 }
 
 export default function Passage({ container, targets, records, measures, onRegion, activeHand, save, ready, study, onSuggest }) {
-  const { panel, map, region, current, bpm, progress, options, setOptions, busy, onClose, onClear, onReview } = study;
+  const { panel, map, region, current, bpm, trouble, options, setOptions, busy, onClose, onClear, onReview } = study;
   const [first, last] = measureRange(measures, region, current);
-  const trouble = useMemo(() => troubleMap(progress, activeHand), [progress, activeHand]);
   const regions = useMemo(() => records.filter(item => item.kind === 'region'), [records]);
   const saved = useMemo(() => new Set(regions.map(item => targets.current.get(item.start)?.measureIndex)), [regions, targets]);
   const select = (a, b) => {
@@ -116,6 +115,8 @@ export default function Passage({ container, targets, records, measures, onRegio
         <button disabled={last === measures.length - 1} onClick={() => select(first, last + 1)}>+1 después</button>
       </div> : <button className="wide-action" onClick={() => select(current, current)}>Aislar compás {current + 1}</button>}
       <p>Arrastrá en el mapa o elegí «Pasaje» en el selector para marcar compases en el pentagrama.</p>
+      <button className="wide-action" disabled={!study.canLearn} onClick={()=>study.learn([])}>Aprender · Armonía</button>
+      {!study.canLearn && <p>Terminá la toma o desconectá el micrófono para explorar.</p>}
       {region && <>
       <h3>Escucha</h3>
       <div className="passage-hands" role="group" aria-label="Mano del pasaje">

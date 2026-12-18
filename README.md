@@ -17,8 +17,12 @@ Abrí [localhost en el puerto 3000](http://localhost:3000/). El comando compila 
 2. Elegí la mano y usá Reproducir, A mi ritmo o A tempo. El teclado virtual permite practicar sin instrumento conectado.
 3. En **Biblioteca → Sin conexión** podés preparar el equipo para estudiar sin internet.
 4. En **Biblioteca → Respaldo** podés guardar una copia portátil y restaurarla en otro perfil. El ZIP contiene datos personales sin cifrar.
+5. Desde **Pasaje → Aprender · Armonía** o **Explorar selección** podés escuchar un fragmento, probar la lección de Sol7 y tocar sin puntaje.
+6. Abrí **Mi progreso** para elegir mano y tipo de práctica. Cada compás con datos muestra su historial. **Ver evidencia** explica la propuesta y **Preparar repaso** lleva el compás y el tempo al atril.
 
 ## Guías
+
+- [Contexto musical, aprendizaje y repaso por compás](SPRINT-10.md)
 
 - [Instalación, compilaciones, pruebas y límites de la versión privada](SPRINT-9.md)
 - [Respaldo integral y migración](SPRINT-8A.md)

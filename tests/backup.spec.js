@@ -119,7 +119,9 @@ test('portable Bach across two origins, marker, region, finger, right hand, prog
   const file=await exportAll(page);
   const target=await browser.newPage();
   try{
-    await ready(target,'http://127.0.0.1:3000/');
+    const otherOrigin=new URL('/',page.url());
+    otherOrigin.hostname='127.0.0.1';
+    await ready(target,otherOrigin.href);
     await backup(target);
     await review(target,file);
     await expect(btn(target,'Activar restauración')).toBeVisible({timeout:30000});

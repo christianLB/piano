@@ -8,7 +8,7 @@ const keys = [
   ['KeyY', 'Y', 7, 1], ['KeyH', 'H', 9], ['KeyU', 'U', 9, 1], ['KeyJ', 'J', 11], ['KeyK', 'K', 12],
 ];
 
-export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = false, practicing = false, pendingPitches = [], inLesson=false, suspended=false }) {
+export default function VirtualKeyboard({ guidance, hints={}, onClose, onNote, folded = false, practicing = false, pendingPitches = [], inLesson=false, suspended=false }) {
   const [octave, setOctave] = useState(4);
   const [range,setRange]=useState('octave');
   const [held, setHeld] = useState([]);
@@ -141,7 +141,7 @@ export default function VirtualKeyboard({ hints={}, onClose, onNote, folded = fa
         const code='pitch'+pitch;
         const name=pitchName(pitch);
         return <button key={code} type="button" aria-label={name} aria-keyshortcuts={shortcut}
-          className={accidental ? 'black-key' : 'white-key'} data-held={held.includes(pitch)} data-pending={pendingPitches.includes(pitch)}
+          className={accidental ? 'black-key' : 'white-key'} data-tone={guidance?.(pitch)} data-held={held.includes(pitch)} data-pending={pendingPitches.includes(pitch)}
           style={accidental ? { left: (100*left/whiteCount)+"%",width:(64/whiteCount)+"%" } : undefined}
           onPointerDown={event => {
             if (event.button !== 0) return;

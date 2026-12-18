@@ -215,11 +215,11 @@ function PlaybackLab({switched}) {
     [score,loading,attempts,locations,analysis]);
   const overview=useMemo(()=>digest(data,hands.mode,null,'all',hands.mapping),[data,hands.mode,hands.mapping]);
   const canLearn=!tempo.live && !tempo.mic && !loading && !starting;
-  const learn=selection=>{
+  const learn=(selection,settings={})=>{
     if(!canLearn) return;
     if(playing) pause();
     if(sessionRef.current?.held.length) updatePractice({...sessionRef.current,held:[]});
-    setLesson(snapshot(selection));
+    setLesson({...snapshot(selection),...settings});
   };
   const activeGroup=tempo.live?.group || session?.groups[session.index];
   const hints=Object.fromEntries((activeGroup?.notes || []).map(n=>[n.pitch,digits[n.locations[0]]]));
@@ -596,7 +596,7 @@ function PlaybackLab({switched}) {
           measures={score.measures} staffHands={staffHands} activeHand={hands.mode} dimHands={hands.dim} soundingMarks={soundingMarks}
           onNotebook={() => toggleNotebook(true)} onNavigate={navigate}
           onRegion={selectRegion} study={{ panel: passageRef.current, map: mapRef.current, region, current: currentMeasure,
-            bpm, trouble:overview.trouble, onIndex:setLocations, learn, canLearn, options, hands: Object.values(hands.mapping), onHand: chooseHand, busy: playing || starting || !!session || !!tempo.live, onClear: clearRegion,
+            bpm, trouble:overview.trouble, onIndex:setLocations, score, learn, canLearn, options, hands: Object.values(hands.mapping), onHand: chooseHand, busy: playing || starting || !!session || !!tempo.live, onClear: clearRegion,
             setOptions: updater => { pausedAt.current = null; setSilent(false); setOptions(updater); },
             onClose: () => setPanelOpen(false),
             onReview: index => launchPractice({ mode: hands.mode, mapping: hands.mapping, region: passage(score.measures, index, index) }) }} />}

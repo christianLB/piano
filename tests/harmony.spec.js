@@ -1,0 +1,121 @@
+const {test,expect}=require('@playwright/test');
+const {persisted}=require('./study-storage.cjs');
+const btn=(page,name)=>page.getByRole('button',{name,exact:true});
+const ready=async page=>{
+  await page.goto('/');
+  await expect(page.locator('[data-note-id]')).toHaveCount(22);
+};
+const room=page=>page.locator('dialog[open] .harmony-room');
+test.setTimeout(75000);
+test.use({actionTimeout:12000});
+
+test('Bach, overlay, harmonic rhythm, reduction and ear training from a real passage',async({page})=>{
+  await ready(page);
+  await page.getByLabel('Abrir MusicXML',{exact:true}).setInputFiles('tests/fixtures/real/JohannSebastianBach_PraeludiumInCDur_BWV846_1.xml');
+  await expect(page.getByTestId('score-info')).toContainText('35 compases');
+  const map=page.locator('.map-track button');
+  await map.first().click();
+  await map.nth(3).click({modifiers:['Shift']});
+  await page.getByLabel('Capa de armonía').selectOption('names');
+  const strip=page.locator('.harmony-layer button');
+  await expect(strip).toHaveCount(4);
+  expect((await strip.allTextContents()).map(s=>s.split(' ')[0])).toEqual(['C','Dm7/C','G7/B','C']);
+  await strip.nth(2).click();
+  const panel=room(page);
+  await expect(panel.locator('.lesson-focus')).toContainText('G7/B');
+  await panel.getByLabel('Nivel de explicación').selectOption('2');
+  await expect(panel).toContainText('Primera inversión');
+  await page.locator('dialog[open]').screenshot({path:'../../outputs/armonia11.png'});
+  await btn(panel,'Desafío auditivo').click();
+  await expect(panel.locator('.harmonic-strip')).not.toContainText('G7/B');
+  await btn(panel,'Oír acorde').click();
+  await btn(panel,'Sol').click();
+  await expect(panel).toContainText('Coincide con la reducción');
+  await btn(panel,'Mostrar análisis').click();
+  await panel.getByLabel('Transportar').selectOption('2');
+  await expect(panel.locator('.harmonic-strip strong').nth(2)).toHaveText('A7/C#');
+  await panel.getByLabel('Acompañamiento').selectOption('left');
+  await btn(panel,'▶ Oír reducción').click();
+  await expect(btn(panel,'Detener base')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(room(page)).toBeHidden();
+  if(!await page.getByLabel('Capa de armonía').isVisible())await btn(page,'Pasaje').click();
+  await page.getByLabel('Capa de armonía').selectOption('degrees');
+  await expect(strip.nth(1)).toHaveText('ii⁴₂');
+  await expect(page.locator('.region-strip')).toContainText('Compases 1–4');
+  await btn(page,'▶ Reproducir').click();
+  await expect(btn(page,'Pausar')).toBeVisible();
+});
+
+test('improvisation follows a loop, captures keys, survives reload and restores in a new profile',async({page,browser})=>{
+  await ready(page);
+  await btn(page,'Improvisar').click();
+  const panel=room(page);
+  await btn(panel,'Sin partitura').click();
+  await panel.getByLabel('Progresión').selectOption('blues');
+  await expect(panel.locator('.harmonic-strip button')).toHaveCount(12);
+  await panel.getByLabel('Progresión').selectOption('custom');
+  await panel.getByLabel('Acordes libres').fill('bad');
+  await expect(panel.getByRole('alert')).toContainText('Revisá el cifrado');
+  await panel.getByLabel('Acordes libres').fill('C G7');
+  await panel.getByLabel('Compás libre').selectOption('3/4');
+  await panel.getByLabel('Tempo de la base').fill('220');
+  await page.locator('dialog[open]').screenshot({path:'../../outputs/impro11.png'});
+  const first=panel.locator('.harmonic-strip button').first();
+  await expect(panel.locator('.virtual-keys button[data-tone=chord]')).toHaveCount(4);
+  await btn(panel,'▶ Iniciar bucle').click();
+  await expect(first).toHaveAttribute('aria-pressed','false');
+  await expect(first).toHaveAttribute('aria-pressed','true');
+  await btn(panel,'Grabar idea').click();
+  await page.keyboard.down('a');await page.keyboard.press('g');await page.keyboard.up('a');
+  await btn(panel,'Finalizar idea').click();
+  await btn(panel,'Oír idea').click();
+  await panel.getByLabel('Nombre de la idea').fill('Pregunta y respuesta');
+  await btn(panel,'Guardar idea').click();
+  await expect(panel).toContainText('Idea guardada');
+  const key='piano-ideas:v1';
+  const data=await persisted(page,key);
+  expect(JSON.parse(data[key])[0].notes.map(n=>n.pitch)).toEqual([60,67]);
+  expect(await persisted(page,'piano-attempts:')).toEqual({});
+  await page.reload();
+  await btn(page,'Improvisar').click();
+  await panel.locator('.ideas summary').click();
+  await btn(panel,'Pregunta y respuesta').click();
+  await page.keyboard.press('Escape');
+  await btn(page,'Biblioteca').click();
+  await btn(page,'Respaldo').click();
+  await expect(page.locator('[data-count=ideas]')).toHaveText('1');
+  await btn(page,'Exportar todo').click();
+  await expect(page.getByText(/Copia verificada/)).toBeVisible();
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:/Descargar Piano-/}).click();
+  const file=await download;
+  const target=await browser.newPage();
+  try{
+    const origin=new URL('/',page.url());origin.hostname='127.0.0.1';
+    await target.goto(origin.href);
+    await expect(target.locator('[data-note-id]')).toHaveCount(22);
+    await btn(target,'Biblioteca').click();
+    await btn(target,'Respaldo').click();
+    await target.getByLabel('Revisar copia',{exact:true}).setInputFiles({
+      name:file.suggestedFilename(),mimeType:'application/zip',buffer:require('node:fs').readFileSync(await file.path())
+    });
+    const restore=btn(target,'Activar restauración');
+    await expect(restore).toBeVisible();
+    const choose=btn(target,'Usar todas las de la copia');
+    if(await choose.count())await choose.click();
+    await restore.click();
+    await btn(target,'Entendido').click();
+    expect(await persisted(target,key)).toEqual(data);
+  }finally{await target.close();}
+});
+
+for(const width of [390,768,1024])test('improvisation adapts to '+width,async({page})=>{
+  await page.setViewportSize({width,height:844});await ready(page);
+  if(!await btn(page,'Improvisar').isVisible())await btn(page,'Pasaje').click();
+  await btn(page,'Improvisar').click();
+  await btn(room(page),'Sin partitura').click();
+  await room(page).getByLabel('Progresión').selectOption('blues');
+  expect(await room(page).evaluate(el=>el.parentElement.scrollWidth-el.parentElement.clientWidth)).toBeLessThan(3);
+  if(width===390)await page.locator('dialog[open]').screenshot({path:'../../outputs/impro390.png'});
+});

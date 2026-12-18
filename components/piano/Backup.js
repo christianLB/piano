@@ -8,12 +8,12 @@ import catalog from '../../lib/shelf.json';
 import {inspectEdition} from './ScoreCheck';
 
 const titles={entries:'Obras abiertas o importadas',personal:'Archivos personales',regions:'Regiones',markers:'Marcadores',fingers:'Digitaciones',
-  attempts:'Intentos libres',takes:'Tomas a tempo',collections:'Colecciones',favorites:'Favoritos',sessions:'Sesiones',preferences:'Ajustes',pending:'Por revisar'};
+  attempts:'Intentos libres',ideas:'Ideas musicales',takes:'Tomas a tempo',collections:'Colecciones',favorites:'Favoritos',sessions:'Sesiones',preferences:'Ajustes',pending:'Por revisar'};
 const size=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GiB':n<1048576?Math.ceil(n/1024)+' kB':(n/1048576).toFixed(1)+' MiB';
 const editionName=(hash,data)=>data.scores.find(s=>s.hash===hash)?.title||catalog.find(s=>s.hash===hash)?.title||hash.slice(0,12);
 function Counts({info}){
   return <dl className="backup-counts">{Object.entries(titles).map(([k,label])=>
-    <div key={k}><dt>{label}</dt><dd data-count={k}>{info.counts[k]}</dd></div>)}</dl>;
+    <div key={k}><dt>{label}</dt><dd data-count={k}>{info.counts[k]??0}</dd></div>)}</dl>;
 }
 function Details({data,info}){
   return <details className="backup-detail"><summary>Ver ediciones y archivos necesarios ({info.editions.length})</summary>

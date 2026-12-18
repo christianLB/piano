@@ -8,4 +8,5 @@ import '../styles/repertoire.css';
 import '../styles/backup.css';
 import '../styles/offline.css';
 import '../styles/learning.css';
+import '../styles/harmony.css';
 createRoot(document.getElementById('atril')).render(<PlaybackLab/>);

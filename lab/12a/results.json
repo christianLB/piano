@@ -1,0 +1,972 @@
+{
+  "js": {
+    "node": "v24.24.0",
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+    "local": [
+      {
+        "tokens": 128,
+        "train": 0.3991,
+        "first": 0.3537,
+        "changing": {
+          "n": 64,
+          "p50": 0.0253,
+          "p95": 0.0537,
+          "max": 0.788,
+          "hit": 64,
+          "distinct": 47,
+          "copies": 2
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.0139,
+          "p95": 0.0276,
+          "max": 0.5984,
+          "hit": 64,
+          "distinct": 6,
+          "copies": 0
+        },
+        "uncached": {
+          "n": 64,
+          "p50": 0.0205,
+          "p95": 0.0293,
+          "max": 0.0729,
+          "hit": 64,
+          "distinct": 46,
+          "copies": 2
+        },
+        "update": {
+          "n": 10,
+          "p50": 0.039,
+          "p95": 0.0657,
+          "max": 0.0657
+        },
+        "unknown": false,
+        "rejected": true
+      },
+      {
+        "tokens": 1024,
+        "train": 1.3482,
+        "first": 0.0737,
+        "changing": {
+          "n": 64,
+          "p50": 0.0136,
+          "p95": 0.0411,
+          "max": 0.0516,
+          "hit": 64,
+          "distinct": 63,
+          "copies": 3
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.0087,
+          "p95": 0.0136,
+          "max": 0.0601,
+          "hit": 64,
+          "distinct": 11,
+          "copies": 10
+        },
+        "uncached": {
+          "n": 64,
+          "p50": 0.0218,
+          "p95": 0.0446,
+          "max": 0.7965,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 5
+        },
+        "update": {
+          "n": 10,
+          "p50": 0.0377,
+          "p95": 0.0581,
+          "max": 0.0581
+        },
+        "unknown": false,
+        "rejected": true
+      }
+    ],
+    "explore": [
+      {
+        "tokens": 128,
+        "train": 0.3523,
+        "first": 0.0977,
+        "changing": {
+          "n": 64,
+          "p50": 0.0247,
+          "p95": 0.0493,
+          "max": 0.5865,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.0174,
+          "p95": 0.0287,
+          "max": 0.0693,
+          "hit": 64,
+          "distinct": 58,
+          "copies": 1
+        },
+        "uncached": {
+          "n": 64,
+          "p50": 0.0265,
+          "p95": 0.0392,
+          "max": 0.4764,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "update": {
+          "n": 10,
+          "p50": 0.0426,
+          "p95": 0.0611,
+          "max": 0.0611
+        },
+        "unknown": false,
+        "rejected": true
+      },
+      {
+        "tokens": 1024,
+        "train": 1.199,
+        "first": 0.0306,
+        "changing": {
+          "n": 64,
+          "p50": 0.0167,
+          "p95": 0.0276,
+          "max": 0.375,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.0154,
+          "p95": 0.0178,
+          "max": 0.0476,
+          "hit": 64,
+          "distinct": 62,
+          "copies": 0
+        },
+        "uncached": {
+          "n": 64,
+          "p50": 0.0275,
+          "p95": 0.0311,
+          "max": 0.4962,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "update": {
+          "n": 10,
+          "p50": 0.0451,
+          "p95": 0.0609,
+          "max": 0.0609
+        },
+        "unknown": false,
+        "rejected": true
+      }
+    ],
+    "fixed": [
+      {
+        "tokens": 128,
+        "train": 1.4264,
+        "first": 1.1215,
+        "changing": {
+          "n": 64,
+          "p50": 0.2437,
+          "p95": 0.6881,
+          "max": 1.0253,
+          "hit": 56,
+          "distinct": 56,
+          "copies": 0
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.1578,
+          "p95": 0.6585,
+          "max": 0.8818,
+          "hit": 58,
+          "distinct": 43,
+          "copies": 0
+        },
+        "uncached": null,
+        "update": {
+          "n": 10,
+          "p50": 1.0846,
+          "p95": 1.483,
+          "max": 1.483
+        },
+        "unknown": false,
+        "rejected": true
+      },
+      {
+        "tokens": 1024,
+        "train": 2.86,
+        "first": 0.302,
+        "changing": {
+          "n": 64,
+          "p50": 0.1827,
+          "p95": 0.7352,
+          "max": 1.0384,
+          "hit": 59,
+          "distinct": 59,
+          "copies": 0
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.1988,
+          "p95": 0.7166,
+          "max": 1.1695,
+          "hit": 61,
+          "distinct": 61,
+          "copies": 0
+        },
+        "uncached": null,
+        "update": {
+          "n": 10,
+          "p50": 2.7674,
+          "p95": 3.8536,
+          "max": 3.8536
+        },
+        "unknown": false,
+        "rejected": true
+      }
+    ],
+    "theory": {
+      "tonal": {
+        "n": 84,
+        "failures": [],
+        "alternatives": [],
+        "speed": {
+          "n": 840,
+          "p50": 0.1833,
+          "p95": 0.4202,
+          "max": 0.9727
+        },
+        "voices": {
+          "n": 32,
+          "p50": 3.1679,
+          "p95": 8.0092,
+          "max": 20.0954,
+          "value": {
+            "count": 13,
+            "deviations": []
+          }
+        }
+      },
+      "local": {
+        "n": 84,
+        "failures": [],
+        "alternatives": [],
+        "speed": {
+          "n": 840,
+          "p50": 0.0236,
+          "p95": 0.0474,
+          "max": 0.4208
+        },
+        "voices": {
+          "n": 32,
+          "p50": 0.0307,
+          "p95": 0.0589,
+          "max": 0.2666,
+          "value": {
+            "count": 13,
+            "deviations": []
+          }
+        }
+      }
+    },
+    "tempo": [
+      {
+        "bpm": 60,
+        "duration": 12,
+        "n": 10,
+        "p50": 150.5962,
+        "p95": 171.4987,
+        "max": 171.4987,
+        "value": 60
+      },
+      {
+        "bpm": 90,
+        "duration": 12,
+        "n": 10,
+        "p50": 149.2061,
+        "p95": 175.9733,
+        "max": 175.9733,
+        "value": 90.021
+      },
+      {
+        "bpm": 120,
+        "duration": 12,
+        "n": 10,
+        "p50": 140.1047,
+        "p95": 148.8762,
+        "max": 148.8762,
+        "value": 120
+      },
+      {
+        "bpm": 150,
+        "duration": 12,
+        "n": 10,
+        "p50": 149.7579,
+        "p95": 230.5579,
+        "max": 230.5579,
+        "value": 150
+      },
+      {
+        "bpm": 120,
+        "duration": 2,
+        "n": 10,
+        "p50": 25.5566,
+        "p95": 48.2191,
+        "max": 48.2191,
+        "value": 120
+      },
+      {
+        "bpm": 0,
+        "duration": 2,
+        "n": 10,
+        "p50": 25.0703,
+        "p95": 62.5377,
+        "max": 62.5377,
+        "value": "Fail to find peaks"
+      }
+    ],
+    "bundles": {
+      "@tonaljs/chord-detect": {
+        "bytes": 14620,
+        "gzip": 5647
+      },
+      "@tonaljs/voicing": {
+        "bytes": 62016,
+        "gzip": 22714
+      },
+      "markov-chains": {
+        "bytes": 7813,
+        "gzip": 3384
+      },
+      "music-tempo": {
+        "bytes": 14582,
+        "gzip": 4870
+      },
+      "./navigator.mjs": {
+        "bytes": 1547,
+        "gzip": 815
+      }
+    },
+    "licenses": [
+      [
+        "@tonaljs/chord",
+        "6.9.1",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/chord-detect",
+        "4.12.2",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/chord-type",
+        "5.5.1",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/collection",
+        "4.9.4",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/interval",
+        "5.2.1",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/midi",
+        "4.12.0",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/note",
+        "4.14.3",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/pcset",
+        "4.10.9",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/pitch",
+        "5.0.5",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/pitch-distance",
+        "5.1.4",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/pitch-interval",
+        "6.4.2",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/pitch-note",
+        "6.2.2",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/range",
+        "4.9.12",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/scale-type",
+        "4.11.0",
+        "MIT",
+        "Copyright (c) 2015 danigb"
+      ],
+      [
+        "@tonaljs/voice-leading",
+        "5.2.7",
+        "MIT",
+        "Copyright (c) 2020 felixroos"
+      ],
+      [
+        "@tonaljs/voicing",
+        "5.4.7",
+        "MIT",
+        "Copyright (c) 2020 felixroos"
+      ],
+      [
+        "@tonaljs/voicing-dictionary",
+        "5.1.19",
+        "MIT",
+        "Copyright (c) 2020 felixroos"
+      ],
+      [
+        "javascript-stringify",
+        "1.6.0",
+        "MIT",
+        "Copyright (c) 2013 Blake Embrey (hello@blakeembrey.com)"
+      ],
+      [
+        "markov-chains",
+        "1.0.2",
+        "MIT",
+        "Copyright (c) 2016, Benjamin Chauvette"
+      ],
+      [
+        "music-tempo",
+        "1.0.3",
+        "MIT",
+        "Copyright (c) 2017 killercrush"
+      ]
+    ]
+  },
+  "python": {
+    "python": "3.12.16",
+    "revisions": {
+      "continuator": "ec17dfd43f706938e97c28f3df592d1db4ebb4cc",
+      "vo-regular-bp": "ae05b8799a9698d986afbe2b010194b32aa2c678"
+    },
+    "imports": 587.6724,
+    "libraries": {
+      "numpy": "2.3.5",
+      "mido": "1.3.3",
+      "packaging": "26.4"
+    },
+    "sets": [
+      {
+        "tokens": 128,
+        "train": 0.1463,
+        "first": 20.1321,
+        "changing": {
+          "n": 64,
+          "p50": 0.2237,
+          "p95": 5.0479,
+          "max": 8.3375,
+          "hit": 64,
+          "distinct": 63,
+          "copies": 1
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.2264,
+          "p95": 0.2458,
+          "max": 0.262,
+          "hit": 64,
+          "distinct": 63,
+          "copies": 0
+        },
+        "uncached": {
+          "n": 64,
+          "p50": 4.6392,
+          "p95": 5.606,
+          "max": 8.8956,
+          "hit": 64,
+          "distinct": 63,
+          "copies": 1
+        },
+        "update": {
+          "n": 10,
+          "p50": 10.6182,
+          "p95": 12.6469,
+          "max": 12.6469
+        },
+        "unknown": false,
+        "rejected": true
+      },
+      {
+        "tokens": 1024,
+        "train": 0.2506,
+        "first": 38.3976,
+        "changing": {
+          "n": 64,
+          "p50": 0.329,
+          "p95": 15.4625,
+          "max": 19.2866,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "repeated": {
+          "n": 64,
+          "p50": 0.3185,
+          "p95": 0.4103,
+          "max": 1.935,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "uncached": {
+          "n": 64,
+          "p50": 15.6393,
+          "p95": 16.8027,
+          "max": 25.5628,
+          "hit": 64,
+          "distinct": 64,
+          "copies": 0
+        },
+        "update": {
+          "n": 10,
+          "p50": 42.1507,
+          "p95": 43.9088,
+          "max": 43.9088
+        },
+        "unknown": false,
+        "rejected": true
+      }
+    ],
+    "midi": {
+      "first": 12.0289,
+      "warm": {
+        "n": 31,
+        "p50": 1.1713,
+        "p95": 1.3614,
+        "max": 1.4398
+      }
+    }
+  },
+  "browser": {
+    "cold": 42.4,
+    "valid": 128,
+    "burst": {
+      "stale": 63,
+      "last": 72
+    },
+    "fallback": true,
+    "silence": true,
+    "roundtrip": {
+      "n": 128,
+      "p50": 0.3,
+      "p95": 0.7,
+      "max": 6.2
+    },
+    "browser": "159.0.4402.78",
+    "bytes": 5679
+  },
+  "ingress": {
+    "accepted": [
+      true,
+      false,
+      true,
+      false
+    ],
+    "modifies_input": true,
+    "raw_order": [
+      67,
+      64,
+      48
+    ],
+    "adapted_order": [
+      48,
+      64,
+      67
+    ]
+  },
+  "samples": [
+    {
+      "prefix": [
+        71,
+        71,
+        71,
+        67
+      ],
+      "target": 60,
+      "continuation": [
+        69,
+        71,
+        71,
+        69,
+        67,
+        71,
+        62,
+        60
+      ],
+      "explore": [
+        71,
+        71,
+        62,
+        60,
+        64,
+        65,
+        69,
+        60
+      ]
+    },
+    {
+      "prefix": [
+        64,
+        62,
+        67,
+        71
+      ],
+      "target": 67,
+      "continuation": [
+        60,
+        71,
+        72,
+        69,
+        60,
+        62,
+        62,
+        67
+      ],
+      "explore": [
+        60,
+        71,
+        71,
+        69,
+        72,
+        71,
+        62,
+        67
+      ]
+    },
+    {
+      "prefix": [
+        71,
+        62,
+        67,
+        64
+      ],
+      "target": 69,
+      "continuation": [
+        69,
+        65,
+        65,
+        64,
+        65,
+        62,
+        72,
+        69
+      ],
+      "explore": [
+        64,
+        65,
+        69,
+        71,
+        62,
+        60,
+        71,
+        69
+      ]
+    },
+    {
+      "prefix": [
+        65,
+        71,
+        71,
+        69
+      ],
+      "target": 60,
+      "continuation": [
+        72,
+        71,
+        62,
+        67,
+        71,
+        69,
+        72,
+        60
+      ],
+      "explore": [
+        71,
+        62,
+        67,
+        64,
+        69,
+        67,
+        64,
+        60
+      ]
+    },
+    {
+      "prefix": [
+        65,
+        65,
+        62,
+        67
+      ],
+      "target": 67,
+      "continuation": [
+        67,
+        72,
+        69,
+        69,
+        69,
+        69,
+        67,
+        67
+      ],
+      "explore": [
+        67,
+        72,
+        72,
+        69,
+        71,
+        67,
+        67,
+        67
+      ]
+    },
+    {
+      "prefix": [
+        65,
+        69,
+        71,
+        60
+      ],
+      "target": 69,
+      "continuation": [
+        64,
+        67,
+        69,
+        67,
+        65,
+        67,
+        65,
+        69
+      ],
+      "explore": [
+        64,
+        65,
+        65,
+        62,
+        72,
+        71,
+        72,
+        69
+      ]
+    },
+    {
+      "prefix": [
+        62,
+        62,
+        67,
+        65
+      ],
+      "target": 60,
+      "continuation": [
+        69,
+        60,
+        64,
+        65,
+        62,
+        60,
+        64,
+        60
+      ],
+      "explore": [
+        69,
+        69,
+        71,
+        71,
+        72,
+        69,
+        60,
+        60
+      ]
+    },
+    {
+      "prefix": [
+        72,
+        71,
+        60,
+        72
+      ],
+      "target": 67,
+      "continuation": [
+        62,
+        65,
+        71,
+        62,
+        65,
+        64,
+        69,
+        67
+      ],
+      "explore": [
+        71,
+        72,
+        72,
+        71,
+        62,
+        67,
+        71,
+        67
+      ]
+    },
+    {
+      "prefix": [
+        69,
+        72,
+        64,
+        67
+      ],
+      "target": 69,
+      "continuation": [
+        67,
+        67,
+        65,
+        64,
+        60,
+        64,
+        69,
+        69
+      ],
+      "explore": [
+        69,
+        65,
+        64,
+        65,
+        69,
+        71,
+        72,
+        69
+      ]
+    },
+    {
+      "prefix": [
+        62,
+        60,
+        64,
+        62
+      ],
+      "target": 60,
+      "continuation": [
+        67,
+        65,
+        62,
+        67,
+        67,
+        71,
+        60,
+        60
+      ],
+      "explore": [
+        64,
+        62,
+        67,
+        69,
+        67,
+        72,
+        71,
+        60
+      ]
+    },
+    {
+      "prefix": [
+        72,
+        69,
+        65,
+        62
+      ],
+      "target": 67,
+      "continuation": [
+        65,
+        65,
+        69,
+        67,
+        72,
+        71,
+        69,
+        67
+      ],
+      "explore": [
+        60,
+        62,
+        72,
+        69,
+        72,
+        64,
+        62,
+        67
+      ]
+    },
+    {
+      "prefix": [
+        67,
+        65,
+        67,
+        65
+      ],
+      "target": 69,
+      "continuation": [
+        62,
+        67,
+        65,
+        71,
+        71,
+        71,
+        67,
+        69
+      ],
+      "explore": [
+        69,
+        60,
+        72,
+        62,
+        60,
+        64,
+        65,
+        69
+      ]
+    }
+  ]
+}

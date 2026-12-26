@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Piano · Escucha a ciegas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#153832;background:#f2f3ec;font:15px/1.5 system-ui,sans-serif}
+main{width:min(810px,94%);margin:26px auto}
+header,nav,.line,.voting,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px}
+header b{font:30px Georgia,serif}
+small,header span,.top{font-size:12px;letter-spacing:1.6px;font-weight:650;text-transform:uppercase}
+h1,h2,p{margin:0} h1{font:clamp(28px,5vw,41px)/1.15 Georgia,serif} h2{font:24px Georgia,serif}
+#studio{border-radius:20px;background:#103b33;padding:clamp(14px,4vw,32px);color:#fffef4}
+.top{color:#c3dfcf}
+#studio p{color:#d8e6db;margin:10px 0 22px}
+#studio h1{margin-top:9px}
+#route{display:flex;align-items:center;gap:8px;margin:12px 0 22px;font:clamp(16px,4vw,25px) Georgia,serif}
+#route i{flex:1;border-top:1px dashed #91ae95;position:relative}
+#route i:after{content:"";position:absolute;right:0;top:-4px;width:7px;height:7px;transform:rotate(45deg);border:solid #a8c9ae;border-width:1px 1px 0 0}
+#target{color:#dbf4a8}
+button{color:inherit;font:600 14px system-ui;cursor:pointer;border:1px solid #bbc9be;min-height:44px;background:transparent;border-radius:10px;padding:8px 14px}
+button:focus-visible{outline:3px solid #e6a84d;outline-offset:3px}
+button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.controls{display:grid;grid-template-columns:1fr 1fr}
+.controls button{font-size:18px;background:#264e44;border-color:#629181;padding:16px}
+.controls button.active{background:#dbf4a8;color:#133a31}
+#beats{display:flex;gap:4px;margin:18px 0}
+#beats i{flex:1;background:#57776b;height:7px;border-radius:2px}
+#beats i:nth-child(4){margin-right:8px}
+#beats i:nth-child(-n+4){background:#91b3a5}
+#beats i.on{background:#dbf4a8}
+#live{color:#e1f1d8;min-height:23px}
+#studio .line button{font-size:13px;border-color:#64877a}
+nav{margin:14px 0}
+.voting{margin:14px 0;padding:16px;border:1px solid #d5ded2;background:#fcfcf7;border-radius:14px}
+.voting button[aria-pressed=true],#next{background:#18473b;color:#fff}
+#summary{padding:10px 0;color:#38564a}
+#revealed{padding:14px;background:#e3ecd8;border-radius:10px;margin:10px 0}
+details{margin-top:18px;border-top:1px solid #c9d6cb;padding:15px 0}
+summary{cursor:pointer;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:14px 0}
+th,td{text-align:right;border-bottom:1px solid #c9d6cb;padding:10px 5px}
+th:first-child,td:first-child{text-align:left}
+details p,footer{font-size:13px;color:#425f56;margin:10px 0}
+@media(max-width:500px){main{margin:12px auto}button{padding:8px 9px}table{font-size:12px}th,td{padding:9px 2px}header span{font-size:10px}.controls button{font-size:16px}.voting{padding:10px}#route{gap:4px}}
+</style>
+<main>
+<header><b>piano</b><span>Laboratorio de improvisación · 12A</span></header>
+<section id="studio">
+<div class="top" id="counter"></div>
+<h1>¿Cómo seguirías la frase?</h1>
+<p>Un mismo inicio, dos respuestas de ocho notas. Escuchá cuál retoma mejor la idea y llega al destino con más naturalidad.</p>
+<div id="route"><span id="seed"></span><i></i><span id="target"></span></div>
+<div class="controls"><button id="a">▶ Escuchar A</button><button id="b">▶ Escuchar B</button></div>
+<div id="beats" aria-hidden="true"></div>
+<div class="line"><span id="live" role="status">Listo para escuchar</span><button id="stop">Detener</button></div>
+</section>
+<div class="voting"><strong>Me convence más</strong><div><button data-v="A">A</button> <button data-v="B">B</button> <button data-v="=">Empate</button></div></div>
+<nav><button id="prev">← Atrás</button><button id="reveal">Ver motores</button><button id="next">Siguiente →</button></nav>
+<div id="revealed" hidden></div>
+<div id="summary"></div>
+<details><summary>Resultados técnicos y límites de la prueba</summary>
+<p>Memoria sintética de 1.024 notas. En 64 solicitudes cambiaron la entrada y el destino. En otras 64 se repitió el mismo pedido para contar respuestas diferentes. El p95 es el tiempo que alcanzó o mejoró el 95 % de las solicitudes cambiantes.</p>
+<table><thead><tr><th>Motor</th><th>Llegadas</th><th>Distintas</th><th>p95 (ms)</th></tr></thead><tbody id="results"></tbody></table>
+<p id="browser"></p>
+<p>Las muestras fueron calculadas de antemano y se reproducen con el mismo timbre y pulso para comparar las alturas. Esta prueba deja fuera la expresividad, la forma larga, el micrófono y la calidad de la interpretación a dos manos. Python y JavaScript se midieron por separado. Los tiempos excluyen la salida de audio.</p>
+</details>
+<footer>Funciona sin conexión. Tus elecciones quedan en memoria hasta cerrar o recargar esta página. La biblioteca de Piano permanece separada.</footer>
+</main>
+<script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+if(!data){el('live').textContent='Abrí dist/Piano-12A.html después de generar el informe.'}
+else{
+  const names=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
+  const pitch=n=>names[n%12]+(Math.floor(n/12)-1);
+  const trials=data.samples.map(q=>({...q,flip:Math.random()<.5}));
+  const votes=new Map();
+  let i=0,context,bus,frame,version=0;
+  const light=Array.from({length:12},()=>el('beats').appendChild(document.createElement('i')));
+  const label=(index,side)=>((side==='A')!==trials[index].flip)?'Continuator':'Explorador local';
+  function stop(){
+    version++;cancelAnimationFrame(frame);
+    if(bus){bus.disconnect();bus=null}
+    light.forEach(n=>n.className='');
+    el('a').className=el('b').className='';
+    el('live').textContent='Listo para escuchar';
+  }
+  async function play(side){
+    stop();
+    const id=version,q=trials[i];
+    try{
+      context??=new AudioContext();await context.resume();
+      if(id!==version)return;
+      const out=label(i,side)==='Continuator'?q.continuation:q.explore;
+      const all=[...q.prefix,...out],start=context.currentTime+.055,interval=.31;
+      bus=context.createGain();bus.connect(context.destination);
+      all.forEach((m,j)=>{
+        const t=start+interval*j,o=context.createOscillator(),gain=context.createGain();
+        o.type='triangle';o.frequency.value=440*2**((m-69)/12);
+        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.14,t+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+interval*.98);
+        o.connect(gain).connect(bus);o.start(t);o.stop(t+interval);
+      });
+      el(side.toLowerCase()).className='active';
+      function tick(){
+        if(id!==version)return;
+        const j=Math.floor((context.currentTime-start)/interval);
+        if(j>=12){stop();el('live').textContent='Llegada · '+pitch(q.target);return}
+        light.forEach((n,x)=>n.className=x===j?'on':'');
+        const text=j<4?'Inicio común':'Respuesta '+side;
+        if(el('live').textContent!==text)el('live').textContent=text;
+        frame=requestAnimationFrame(tick);
+      }
+      tick();
+    }catch{stop();el('live').textContent='Este navegador no pudo iniciar el audio.'}
+  }
+  function draw(){
+    const q=trials[i];
+    el('counter').textContent='Escucha a ciegas · '+(i+1)+' de '+trials.length;
+    el('seed').textContent=q.prefix.map(pitch).join(' · ');
+    el('target').textContent=pitch(q.target);
+    document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(votes.get(i)===b.dataset.v)));
+    el('reveal').textContent=el('revealed').hidden?'Ver motores':'Ocultar motores';
+    let a=0,b=0,tie=0;
+    for(const [index,v] of votes)if(v==='=')tie++;else if(label(index,v)==='Continuator')a++;else b++;
+    el('revealed').textContent='A · '+label(i,'A')+'   /   B · '+label(i,'B')+'. Total de preferencias — Continuator '+a+', Explorador local '+b+', empates '+tie+'.';
+    el('summary').textContent=votes.size+' de '+trials.length+' comparaciones con respuesta';
+  }
+  el('a').onclick=()=>play('A');el('b').onclick=()=>play('B');el('stop').onclick=stop;
+  function move(delta){stop();i=(i+delta+trials.length)%trials.length;el('revealed').hidden=true;draw()}
+  el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);
+  el('reveal').onclick=()=>{el('revealed').hidden=!el('revealed').hidden;draw()};
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{votes.set(i,b.dataset.v);draw()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  for(const [name,r] of [['Continuator',data.python.sets],['Explorador local',data.js.explore],['Contexto largo',data.js.local],['Markov fijo',data.js.fixed]]){
+    const row=document.createElement('tr');
+    for(const v of [name,r[1].changing.hit+'/64',r[1].repeated.distinct,r[1].changing.p95.toFixed(3)])row.appendChild(document.createElement('td')).textContent=v;
+    el('results').append(row);
+  }
+  el('browser').textContent='En Edge, el cálculo local de melodía y base en segundo plano tardó '+data.browser.roundtrip.p95+' ms o menos en el 95 % de 128 consultas, incluido el viaje de ida y vuelta.';
+  draw();
+}
+</script>
+</html>

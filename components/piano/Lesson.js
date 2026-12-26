@@ -16,9 +16,10 @@ import {tone,guides,suggestion,patterns,backing,preset,progression,transpose} fr
 import Ideas from './Ideas';
 import GuideStaff from './GuideStaff';
 import Teacher from './Teacher';
+import GpsRoom from './GpsRoom';
 
-function EarLab({session,score,close,dirty,changeTitle}){
-  const [improv,setImprov]=useState(!!session.improv);
+function EarLab({session,score,close,dirty,changeTitle,initial,openGps}){
+  const [improv,setImprov]=useState(initial);
   const [free,setFree]=useState(!session.material);
   const [index,setIndex]=useState(session.index||0);
   const [level,setLevel]=useState(1);
@@ -117,6 +118,7 @@ function EarLab({session,score,close,dirty,changeTitle}){
       <div className="duo">
         <button aria-pressed={!improv} onClick={()=>improv&&switchMode(false)}>Armonía</button>
         <button aria-pressed={improv} onClick={()=>!improv&&switchMode(true)}>Improvisar</button>
+        <button onClick={openGps}>GPS de improvisación</button>
       </div>
       {session.material&&<button disabled={locked} onClick={()=>{reset();setStyle(improv?'arp':'block');setFree(!free);setShift(0);setHeard([]);}}>{free?'Recuperar pasaje':'Sin partitura'}</button>}
     </div>
@@ -201,7 +203,13 @@ export default function Lesson({session,score,onClose}){
     if(dirty.current&&!window.confirm('¿Volver al atril y descartar esta idea sin guardar?'))return;
     dirty.current=false;setMode(null);onClose();
   }
-  return <StudioDialog wide open={!!session} title={(mode??session?.improv)?'Improvisar':'Aprender · Armonía'} onClose={close}>
-    {session&&<EarLab changeTitle={setMode} session={session} score={score} close={close} dirty={dirty}/>}
+  const screen=mode??(session?.gps?'gps':!!session?.improv);
+  function change(next){
+    if(dirty.current&&!window.confirm('¿Cambiar de sala y descartar esta idea sin guardar?'))return;
+    dirty.current=false;setMode(next);
+  }
+  return <StudioDialog wide open={!!session} title={screen==='gps'?'GPS de improvisación':screen?'Improvisar':'Aprender · Armonía'} onClose={close}>
+    {session&&(screen==='gps'?<GpsRoom {...{score,session,close,dirty}} back={()=>change(true)}/>:
+      <EarLab changeTitle={setMode} initial={screen} openGps={()=>change('gps')} session={session} score={score} close={close} dirty={dirty}/>)}
   </StudioDialog>;
 }

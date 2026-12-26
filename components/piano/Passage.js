@@ -146,6 +146,7 @@ export default function Passage({ container, targets, records, measures, onRegio
           <option value="">Sin cifrado</option><option value="names">Acordes</option><option value="degrees">Grados</option>
         </select>
       </div>
+      <button className="wide-action gps-entry" disabled={!study.canLearn} onClick={()=>study.learn([],{gps:true,improv:true})}>GPS de improvisación</button>
       {!study.canLearn && <p>Terminá la toma o desconectá el micrófono para explorar.</p>}
       {region && <>
       <h3>Escucha</h3>

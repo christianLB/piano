@@ -1,0 +1,70 @@
+.piano-studio .passage-panel button.gps-entry,.piano-studio .gps-room button.gps-go{background:#1b5148;color:white;font-weight:650}
+.piano-studio .gps-room button.gps-go:hover,.piano-studio .passage-panel button.gps-entry:hover{background:#29685c}
+.studio-dialog:has(.gps-room) .dialog-header{padding-block:12px}
+.studio-dialog:has(.gps-room) .dialog-body{padding-block:14px}
+.gps-room{gap:10px;font-variant-numeric:tabular-nums}
+.gps-config,.gps-memory,.gps-heading,.gps-tip,.gps-sliders,.gps-speed{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gps-config label,.gps-sliders label{font-size:13px;font-weight:600;min-width:0;display:flex;align-items:center;gap:7px}
+.gps-config select{font-weight:400}
+.gps-config .gps-speed{margin-left:auto;white-space:nowrap;flex-wrap:nowrap}
+.gps-room input[type=range]{accent-color:#216655;cursor:pointer;width:100%;padding:0;height:22px;min-width:40px}
+.gps-room .gps-speed input{width:100px}
+.gps-map{background:linear-gradient(112deg,#123b37,#23564d);color:#fffdf1;padding:16px 21px;border-radius:16px}
+.gps-heading{font-size:12px;color:#c7e4d7}
+.gps-heading b{letter-spacing:1.6px;font-size:11px}
+.gps-heading>span:last-child{margin-left:auto}
+.gps-meter{display:flex;gap:5px}
+.gps-meter i{width:8px;height:8px;border-radius:50%;background:#74968b}
+.gps-meter i[data-on=true]{background:#e2f7a9;box-shadow:0 0 0 3px #dafa9a33}
+.gps-map ol{display:flex;list-style:none;padding:0;margin:13px 0;align-items:stretch}
+.gps-map li{flex:1;min-width:0;text-align:center;position:relative;display:grid;place-items:center;gap:4px;padding-block:6px}
+.gps-map li:not(:first-child):before{content:'›';font:26px Georgia;position:absolute;left:0;color:#9ebfb3}
+.gps-map li small{font-size:12px;color:#c6ddd4}
+.gps-map li strong{font:normal clamp(22px,3vw,34px)/1.1 Georgia,serif}
+.gps-map li[aria-current]{background:#e0efae;border-radius:11px;color:#193e39}
+.gps-map li[aria-current] small{color:#34574b}
+.gps-tip{border-top:1px solid #ffffff36;justify-content:space-between;padding-top:12px;color:#e3f2e3;gap:6px}
+.gps-tip strong{color:#e0efae;font-size:16px}
+.gps-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.piano-studio .gps-modes button{padding:10px;border:1px solid #ccdad0;background:#fff;color:#214b40;font-weight:bold;font-size:15px}
+.piano-studio .gps-room .gps-modes button[aria-pressed=true]:not(.hand-segments button){color:white;background:#22544b;border-color:#22544b}
+.gps-modes kbd{font:12px Arial;border:1px solid #88a099;border-radius:4px;padding:1px 5px;margin-right:8px}
+.gps-modes small{display:block;font-size:12px;margin-top:5px;font-weight:400}
+.gps-sliders{gap:24px;padding:3px 4px}
+.gps-sliders label{flex:1}
+.gps-sliders output{font-weight:400;color:#45665d;width:3ch;flex-shrink:0}
+.gps-memory{font-size:13px;gap:7px}
+.gps-memory span{margin-right:auto}
+.gps-how{font-size:13px;line-height:1.5}
+.gps-how summary{cursor:pointer;font-weight:600}
+.piano-studio .gps-room .virtual-keys button[data-attack][data-held=false]{background:#98d5ec;color:#15394a}
+.gps-room .virtual-keys button[data-pending=true][data-held=false]{box-shadow:inset 0 -6px #f1b347}
+@media(max-width:800px){
+ .gps-room{gap:8px}
+ .gps-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .gps-config label:not(.gps-speed){display:grid;gap:3px}
+ .gps-config .gps-speed{margin:0}
+ .gps-config .gps-speed input{width:100%}
+ .gps-map{padding:12px 10px}
+ .gps-map ol{margin:9px 0}
+ .gps-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .piano-studio .gps-modes button{font-size:13px;padding:8px 2px}
+ .gps-modes small{font-size:11px}
+ .gps-sliders{gap:10px}
+ .gps-sliders label{display:grid;grid-template-columns:1fr auto;font-size:12px;gap:2px}
+ .gps-sliders input{grid-column:span 2}
+ .gps-memory span{flex:1 0 60%}
+ .gps-tip strong{font-size:14px}
+ .gps-map li:not(:first-child):before{display:none}
+ .gps-map li small{font-size:10px}
+ .gps-map li strong{font-size:clamp(16px,5vw,25px)}
+ .gps-room .gps-map ol:has(li:nth-child(5)) strong{font-size:clamp(13px,4.2vw,22px)}
+}
+@media(max-width:420px){
+ .studio-dialog:has(.gps-room) .dialog-body{padding:10px}
+ .studio-dialog:has(.gps-room) .dialog-header h2{font-size:22px}
+ .gps-memory{font-size:12px}
+ .gps-sliders{gap:6px;padding:0}
+ .gps-sliders label{font-size:11px}
+ .gps-room .gps-memory button{padding-inline:7px}
+}

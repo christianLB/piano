@@ -1,0 +1,18 @@
+{
+  "name": "piano-gps-lab",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test spec.mjs",
+    "bench": "node bench.mjs",
+    "browser": "node browser.mjs",
+    "report": "node report.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@tonaljs/chord-detect": "4.12.2",
+    "@tonaljs/voicing": "5.4.7",
+    "markov-chains": "1.0.2",
+    "music-tempo": "1.0.3"
+  }
+}

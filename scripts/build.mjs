@@ -24,9 +24,12 @@ const icons=[192,512].map(size=>{
 put('/manifest.webmanifest',JSON.stringify({name:'Piano Playback Lab',short_name:'Piano',id:'/',lang:'es',
   description:'Estudiá tu repertorio al piano, con o sin conexión.',start_url:'/',scope:'/',display:'standalone',
   background_color:'#f6f7f1',theme_color:'#164f42',icons}));
+const gps=(await build({entryPoints:['lib/gps-worker.mjs'],bundle:true,target:'es2022',write:false,minify:true})).outputFiles[0].contents;
+const gpsPath='/assets/gps-'+hash(gps).slice(0,20)+'.js';
+put(gpsPath,gps);
 const result=await build({entryPoints:['pages/atril.jsx'],outdir:'out/assets',jsx:'automatic',loader:{'.js':'jsx'},target:'es2022',
   platform:'browser',external:['/alkan/incipit.png'],format:'esm',splitting:true,bundle:true,write:false,metafile:true,minify:true,legalComments:'inline',
-  define:{'process.env.NODE_ENV':'"production"'},entryNames:'[name]-[hash]',chunkNames:'part-[hash]',
+  define:{'process.env.NODE_ENV':'"production"',GPS_WORKER_URL:JSON.stringify(gpsPath)},entryNames:'[name]-[hash]',chunkNames:'part-[hash]',
   plugins:[{name:'verified-catalog',setup(b){
     b.onLoad({filter:/[\\/]lib[\\/]shelf\.json$/},()=>({contents:JSON.stringify(shelf),loader:'json'}));
   }}]});

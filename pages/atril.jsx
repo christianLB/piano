@@ -9,4 +9,5 @@ import '../styles/backup.css';
 import '../styles/offline.css';
 import '../styles/learning.css';
 import '../styles/harmony.css';
+import '../styles/gps.css';
 createRoot(document.getElementById('atril')).render(<PlaybackLab/>);
